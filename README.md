@@ -1,0 +1,28 @@
+# graph
+
+Use this package when your data is a directed graph whose nodes are built once and then queried: dependency graphs, control-flow graphs, state machines, call graphs. Nodes may have any number of successors and edges may form cycles. Start from `Graph.Sequential<Tag, Payload>.Builder`. It hands out `Graph.Node<Tag>` values, and each payload carries its own successor list. You describe how to read successors from a payload with `Graph.Adjacency.Extract<Payload, Tag, Adjacent>`, or you use `Graph.Adjacency.List<Tag>` as the payload. Then `build()` gives an immutable `Graph.Sequential<Tag, Payload>`, which you query through `Graph.Sequential.Traverse`, `Graph.Sequential.Analyze`, `Graph.Sequential.Path`, `Graph.Sequential.Reverse` and `Graph.Sequential.Transform`. If every node has at most one parent, use the sibling package swift-tree instead.
+
+## Laws
+
+- A `Graph.Node<Tag>` is the node's position in allocation order: the n-th payload allocated is node n. `Graph.Sequential.nodes` runs from 0 up to `count - 1` in that order.
+- A payload can only name nodes that already exist. To refer to a node before its payload is known (forward edges, cycles, self-loops), reserve it with `Graph.Sequential.Builder.allocateHole(using:)`, then replace the placeholder with `Graph.Sequential.Builder.fill(_:with:)` or the builder's subscript before `build()`. Nothing checks that every hole was filled.
+- `Graph.Sequential.Builder.build()` with `Graph.Adjacency.List<Tag>` payloads, and `Graph.Sequential.Builder.build(using:)` with any payload, trap if a successor is at or beyond `count`. For other payloads, plain `build()` cannot see the successors and does not check them; an out-of-range successor then traps when an algorithm reads it.
+- `Graph.Sequential.Path.exists(from:to:)` returns `false`, and `Graph.Sequential.Path.shortest(from:to:)` and `Graph.Sequential.Path.weighted(from:to:weight:)` return `nil`, when the source or the target is out of range.
+- `Graph.Sequential.Reverse.reachable(to:)` returns an empty set for an out-of-range target.
+- `Graph.Sequential.Analyze.reachable(from:)`, `Graph.Sequential.Analyze.dead(from:)`, `Graph.Sequential.Analyze.scc(from:)` and the traversals (`depth`, `breadth`, `topological`) skip out-of-range roots.
+- Every traversal yields each node at most once, even when it is reachable from several roots or along several paths.
+- `Graph.Traversal.First.Depth` uses a stack. It visits the last root first and, from each node, descends into the last successor first.
+- `Graph.Traversal.First.Breadth` uses a queue. It yields nodes in level order, with roots and successors in the order given.
+- Both first traversals are lazy and do one step of work per element. `next(maximumCount:)` yields at most one element per call, and a `maximumCount` of zero yields an empty span without advancing.
+- `Graph.Traversal.Topological` computes the whole order when it is created, as a reverse postorder over the nodes reachable from the roots, so every node comes before all of its successors. If a cycle is reachable, including a self-loop, `hasCycles` is `true` and the sequence is empty. With no roots given, every node is a root.
+- Iterating one `Graph.Sequential` from many tasks at once gives the same order as iterating it sequentially.
+- `Graph.Sequential.Analyze.reachable(from:)` includes the roots and keeps depth-first visit order. `Graph.Sequential.Analyze.dead(from:)` is its complement over all nodes, in ascending node order. With no roots, every node is dead.
+- `Graph.Sequential.Analyze.scc(from:)` (Tarjan) covers only the nodes reachable from the roots and emits the components in reverse topological order of the condensed graph: a component comes before every component that can reach it. A node with a self-loop is a component of one.
+- `Graph.Sequential.Analyze.transitiveClosure()` has an edge u → v exactly when a path of one or more edges leads from u to v. A node on a cycle therefore gets an edge to itself; no other node does. Node identities are kept, payloads are replaced by `Graph.Adjacency.List<Tag>`, and duplicate edges are merged.
+- A node always has a path to itself, even without a self-loop. `Graph.Sequential.Path.shortest(from:to:)` returns `[source]`, and `Graph.Sequential.Path.weighted(from:to:weight:)` returns `([source], 0)`.
+- `Graph.Sequential.Path.shortest(from:to:)` minimises the number of edges. Among equally short paths, it returns the one found first in successor order.
+- `Graph.Sequential.Path.weighted(from:to:weight:)` is Dijkstra's algorithm. Each edge is weighted by the source node's payload and the target node. It gives correct results only for non-negative weights, which are not checked.
+- `Graph.Sequential.Reverse.reversed()` keeps node identities and turns every edge u → v into v → u. Duplicate edges stay duplicated, and each reversed successor list is in ascending order of the original source. Payloads are replaced by `Graph.Adjacency.List<Tag>`.
+- Nothing is cached. Every call recomputes its result from the graph, and `Graph.Sequential.Reverse.reachable(to:)` rebuilds the reversed graph on every call.
+- `Graph.Sequential.Transform.payloads(_:)` keeps node identities and does not touch the node references inside payloads.
+- `Graph.Sequential.Transform.subgraph(inducedBy:)` renumbers the kept nodes from 0 in ascending order of their original index. The order of the set passed in has no effect. It returns `nil` if any node in the set is out of range. Edges to excluded nodes are dropped: a `Graph.Remappable.Remap` receives `nil` from the node transform for each of them and must remove that edge from the payload.
