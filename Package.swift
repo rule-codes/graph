@@ -42,10 +42,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/set-ordered",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/heap",
             branch: "main"
         ),
@@ -109,8 +105,8 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Stack", package: "stack"),
                 .product(name: "Set", package: "set"),
-                .product(name: "Set Ordered", package: "set-ordered"),
-                .product(name: "Set Ordered Primitive", package: "set-ordered"),
+                .product(name: "Set Ordered", package: "set"),
+                .product(name: "Set Ordered Primitive", package: "set"),
                 .product(name: "Heap Primitive", package: "heap"),
                 .product(name: "Index", package: "index"),
                 .product(name: "Array", package: "array"),
@@ -172,8 +168,8 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Hash Table Primitive", package: "hash-table"),
                 .product(name: "Hash Indexed Primitive", package: "hash-table"),
-                .product(name: "Set Ordered Primitive", package: "set-ordered"),
-                .product(name: "Set Ordered", package: "set-ordered"),
+                .product(name: "Set Ordered Primitive", package: "set"),
+                .product(name: "Set Ordered", package: "set"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear Primitive", package: "buffer-linear"),
                 .product(name: "Buffer Linear Bounded Primitive", package: "buffer-linear"),
