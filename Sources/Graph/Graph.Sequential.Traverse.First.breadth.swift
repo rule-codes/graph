@@ -1,6 +1,6 @@
 #if Algorithms
     public import Array
-    internal import Buffer_Linear_Primitive
+    internal import Buffer_Linear
 
     extension Graph.Sequential.Traverse.First {
 

@@ -1,6 +1,6 @@
 #if Algorithms
     import Buffer
-    import Buffer_Linear_Primitive
+    import Buffer_Linear
     import Graph
     import Hash_Indexed_Primitive
     import Hash_Table_Primitive

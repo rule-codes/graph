@@ -4,9 +4,7 @@
     public import Bit_Vector
     internal import Buffer
     public import Buffer_Linear
-    internal import Buffer_Linear_Bounded_Primitive
-    public import Buffer_Linear_Primitive
-    internal import Buffer_Ring_Primitive
+    internal import Buffer_Ring
     public import Collection
     internal import Iterator
     internal import Memory
@@ -14,7 +12,7 @@
     internal import Memory_Allocator_Pool
     internal import Memory_Allocator_Protocol
     internal import Memory_Pool
-    public import Ownership_Shared_Primitive
+    public import Buffer_Shared
     public import Stack
     internal import Storage
     internal import Store

@@ -2,14 +2,12 @@
     public import Array
     public import Buffer
     public import Buffer_Linear
-    public import Buffer_Linear_Bounded_Primitive
-    public import Buffer_Linear_Primitive
     public import Collection
     public import Fixed
     public import Memory
     public import Memory_Allocator
     internal import Memory_Allocator_Protocol
-    public import Ownership_Shared_Primitive
+    public import Buffer_Shared
     public import Storage
     public import Tagged
     internal import Vector

@@ -2,9 +2,7 @@ public import Array
 public import Array_Primitive
 internal import Buffer
 public import Buffer_Linear
-internal import Buffer_Linear_Bounded_Primitive
-public import Buffer_Linear_Primitive
-internal import Buffer_Ring_Primitive
+internal import Buffer_Ring
 public import Collection
 import Index
 internal import Memory
@@ -13,7 +11,7 @@ internal import Memory_Allocator_Pool
 internal import Memory_Allocator_Protocol
 internal import Memory_Pool
 public import Ordinal
-public import Ownership_Shared_Primitive
+public import Buffer_Shared
 internal import Storage
 internal import Store
 public import Tagged
