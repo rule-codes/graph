@@ -17,7 +17,7 @@
     extension Graph.Sequential.Analyze {
 
         @inlinable
-        public func transitiveClosure() -> Graph.Sequential<Tag, Graph.Adjacency.List<Tag>> {
+        public func closure() -> Graph.Sequential<Tag, Graph.Adjacency.List<Tag>> {
             let count = graph.count
             guard count > .zero else {
                 let builder = Graph.Sequential<Tag, Graph.Adjacency.List<Tag>>.Builder()

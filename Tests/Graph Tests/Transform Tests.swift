@@ -217,7 +217,7 @@
         static var remap: Graph.Remappable.Remap<NamedPayload, TestTag, [Graph.Node<TestTag>]> {
             Graph.Remappable.Remap(
                 adjacent: { $0.successors },
-                mapNodes: { payload, transform in
+                map: { payload, transform in
                     NamedPayload(name: payload.name, successors: payload.successors.compactMap(transform))
                 }
             )

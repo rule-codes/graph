@@ -90,7 +90,7 @@
         @Test
         func `Self-loop reverses to self-loop`() {
             var builder = Graph.Sequential<TestTag, Graph.Adjacency.List<TestTag>>.Builder()
-            let a = builder.allocateHole()
+            let a = builder.reserve()
             builder[a] = Graph.Adjacency.List(adjacent: [a])
 
             let graph = builder.build()
@@ -216,7 +216,7 @@
         func `Backward reachable with cycle`() {
             var builder = Graph.Sequential<TestTag, Graph.Adjacency.List<TestTag>>.Builder()
 
-            let a = builder.allocateHole()
+            let a = builder.reserve()
             let c = builder.allocate(Graph.Adjacency.List(adjacent: [a]))
             let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
             builder[a] = Graph.Adjacency.List(adjacent: [b])

@@ -111,7 +111,7 @@
     }
 
     @Suite
-    struct `Graph Sequential Analyze TransitiveClosure Tests` {
+    struct `Graph Sequential Analyze Closure Tests` {
         @Test
         func `Transitive closure on diamond DAG has correct edge count`() {
             var builder = Graph.Sequential<TestTag, Graph.Adjacency.List<TestTag>>.Builder()
@@ -122,7 +122,7 @@
             let a = builder.allocate(Graph.Adjacency.List(adjacent: [b, c]))
 
             let graph = builder.build()
-            let closure = graph.analyze.transitiveClosure()
+            let closure = graph.analyze.closure()
 
             var totalEdges = 0
             for node in closure.nodes {
@@ -151,7 +151,7 @@
             let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
             let graph = builder.build()
-            let closure = graph.analyze.transitiveClosure()
+            let closure = graph.analyze.closure()
 
             var totalEdges = 0
             for node in closure.nodes {
@@ -171,13 +171,13 @@
         func `Transitive closure on cycle includes self-loops`() {
             var builder = Graph.Sequential<TestTag, Graph.Adjacency.List<TestTag>>.Builder()
 
-            let a = builder.allocateHole()
+            let a = builder.reserve()
             let c = builder.allocate(Graph.Adjacency.List(adjacent: [a]))
             let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
             builder[a] = Graph.Adjacency.List(adjacent: [b])
 
             let graph = builder.build()
-            let closure = graph.analyze.transitiveClosure()
+            let closure = graph.analyze.closure()
 
             var totalEdges = 0
             for node in closure.nodes {
@@ -194,7 +194,7 @@
         @Test
         func `Transitive closure on empty graph`() {
             let graph = Graph.Sequential<TestTag, Graph.Adjacency.List<TestTag>>.Builder().build()
-            let closure = graph.analyze.transitiveClosure()
+            let closure = graph.analyze.closure()
 
             #expect(closure.isEmpty)
         }
@@ -208,7 +208,7 @@
             _ = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
             let graph = builder.build()
-            let closure = graph.analyze.transitiveClosure()
+            let closure = graph.analyze.closure()
 
             #expect(closure.count == graph.count)
         }
@@ -222,7 +222,7 @@
             let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
             let graph = builder.build()
-            let closure = graph.analyze.transitiveClosure()
+            let closure = graph.analyze.closure()
 
             #expect(closure[a].adjacent.count == 1)
             #expect(closure[a].adjacent.contains(b))

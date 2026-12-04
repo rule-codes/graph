@@ -3,6 +3,7 @@ public import Array_Primitive
 internal import Buffer
 public import Buffer_Linear
 internal import Buffer_Ring
+public import Buffer_Shared
 import Collection
 import Index
 internal import Memory
@@ -10,7 +11,6 @@ internal import Memory_Allocator
 internal import Memory_Allocator_Pool
 internal import Memory_Allocator_Protocol
 internal import Memory_Pool
-public import Buffer_Shared
 internal import Storage
 internal import Store
 public import Tagged
@@ -88,7 +88,7 @@ extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
 extension Graph.Sequential.Builder {
 
     @inlinable
-    public mutating func allocateHole(
+    public mutating func reserve(
         using default: Graph.Default.Value<Payload>
     ) -> Graph.Node<Tag> {
         allocate(`default`.value)
@@ -103,7 +103,7 @@ extension Graph.Sequential.Builder {
 extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
 
     @inlinable
-    public mutating func allocateHole() -> Graph.Node<Tag> {
-        allocateHole(using: Graph.Default.list())
+    public mutating func reserve() -> Graph.Node<Tag> {
+        reserve(using: Graph.Default.list())
     }
 }

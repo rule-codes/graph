@@ -1,7 +1,7 @@
 public import Array
-internal import Index
+public import Index
 
 extension Graph {
 
-    public typealias Node<Tag: ~Copyable & ~Escapable> = Index<Tag>
+    public typealias Node<Tag: ~Copyable & ~Escapable> = Index::Index<Tag>
 }

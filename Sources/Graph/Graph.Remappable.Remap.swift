@@ -11,18 +11,18 @@ extension Graph.Remappable {
         let _adjacent: (Payload) -> Adjacent
 
         @usableFromInline
-        let _mapNodes: (Payload, (Graph.Node<Tag>) -> Graph.Node<Tag>?) -> Payload
+        let _map: (Payload, (Graph.Node<Tag>) -> Graph.Node<Tag>?) -> Payload
 
-        /// - Parameter mapNodes: Rewrites every node reference in a payload through the
+        /// - Parameter map: Rewrites every node reference in a payload through the
         ///   transform. The transform returns `nil` for a node that no longer exists, and the
         ///   payload must drop the edge to it.
         @inlinable
         public init(
             adjacent: @escaping (Payload) -> Adjacent,
-            mapNodes: @escaping (Payload, (Graph.Node<Tag>) -> Graph.Node<Tag>?) -> Payload
+            map: @escaping (Payload, (Graph.Node<Tag>) -> Graph.Node<Tag>?) -> Payload
         ) {
             self._adjacent = adjacent
-            self._mapNodes = mapNodes
+            self._map = map
         }
 
         @inlinable
@@ -31,11 +31,11 @@ extension Graph.Remappable {
         }
 
         @inlinable
-        public func mapNodes(
+        public func map(
             _ payload: Payload,
             _ transform: (Graph.Node<Tag>) -> Graph.Node<Tag>?
         ) -> Payload {
-            _mapNodes(payload, transform)
+            _map(payload, transform)
         }
 
         @inlinable
@@ -52,7 +52,7 @@ where Payload == Graph.Adjacency.List<Tag>, Adjacent == [Graph.Node<Tag>] {
     public static var list: Self {
         Self(
             adjacent: { $0.adjacent },
-            mapNodes: { payload, transform in
+            map: { payload, transform in
                 Graph.Adjacency.List<Tag>(adjacent: payload.adjacent.compactMap(transform))
             }
         )

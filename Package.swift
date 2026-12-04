@@ -15,15 +15,7 @@ let package = Package(
         .library(
             name: "Graph",
             targets: ["Graph"]
-        ),
-        .library(
-            name: "Graph Standard Library Integration",
-            targets: ["Graph Standard Library Integration"]
-        ),
-        .library(
-            name: "Graph Apple Foundation Integration",
-            targets: ["Graph Apple Foundation Integration"]
-        ),
+        )
     ],
     traits: [.trait(name: "Algorithms", description: "Analysis, path, traversal, reversal and transform algorithms over sequential graphs")],
     dependencies: [
@@ -115,19 +107,6 @@ let package = Package(
                 .product(name: "Memory", package: "memory"),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Store", package: "store"),
-            ]
-        ),
-        .target(
-            name: "Graph Standard Library Integration",
-            dependencies: [
-                .target(name: "Graph")
-            ]
-        ),
-        .target(
-            name: "Graph Apple Foundation Integration",
-            dependencies: [
-                .target(name: "Graph"),
-                .target(name: "Graph Standard Library Integration"),
             ]
         ),
         .testTarget(

@@ -44,7 +44,7 @@
             for node in sortedNodes {
                 let oldPayload = graph.storage[node]
 
-                let remappedPayload = remap.mapNodes(oldPayload) { oldNode -> Graph.Node<Tag>? in
+                let remappedPayload = remap.map(oldPayload) { oldNode -> Graph.Node<Tag>? in
                     let newIndex = oldToNew[oldNode.retag(Int.self)]
                     return newIndex >= 0 ? Graph.Node<Tag>(_unchecked: Ordinal(UInt(newIndex))) : nil
                 }

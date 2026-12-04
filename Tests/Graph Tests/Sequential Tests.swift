@@ -96,7 +96,7 @@ struct `Graph Sequential Builder Tests` {
     @Test
     func `Hole allocation and fill`() {
         var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-        let hole = builder.allocateHole(using: TestPayload.defaultValue)
+        let hole = builder.reserve(using: TestPayload.defaultValue)
         #expect(builder[hole].name == "hole")
 
         builder.fill(hole, with: TestPayload(name: "Filled", successors: []))
@@ -107,7 +107,7 @@ struct `Graph Sequential Builder Tests` {
     func `Forward reference via holes`() {
         var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
 
-        let a = builder.allocateHole(using: TestPayload.defaultValue)
+        let a = builder.reserve(using: TestPayload.defaultValue)
         let b = builder.allocate(TestPayload(name: "B", successors: [a]))
 
         builder.fill(a, with: TestPayload(name: "A", successors: [b]))
@@ -124,7 +124,7 @@ struct `Graph Sequential Builder Tests` {
     func `Checked build accepts in-range successors`() {
         var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
 
-        let a = builder.allocateHole(using: TestPayload.defaultValue)
+        let a = builder.reserve(using: TestPayload.defaultValue)
         let b = builder.allocate(TestPayload(name: "B", successors: [a]))
         builder.fill(a, with: TestPayload(name: "A", successors: [b, a]))
 
@@ -149,7 +149,7 @@ struct `Graph Sequential Builder Tests` {
         func `Adjacency list build traps on an out-of-range successor`() async {
             await #expect(processExitsWith: .failure) {
                 var builder = Graph.Sequential<TestTag, Graph.Adjacency.List<TestTag>>.Builder()
-                let a = builder.allocateHole()
+                let a = builder.reserve()
                 builder.fill(a, with: Graph.Adjacency.List(adjacent: [Graph.Node<TestTag>(_unchecked: Ordinal(1))]))
                 _ = builder.build()
             }
