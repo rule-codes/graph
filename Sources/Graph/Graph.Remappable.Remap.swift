@@ -25,6 +25,15 @@ extension Graph.Remappable {
             self._map = map
         }
 
+        @available(*, deprecated, renamed: "init(adjacent:map:)")
+        @inlinable
+        public init(
+            adjacent: @escaping (Payload) -> Adjacent,
+            mapNodes: @escaping (Payload, (Graph.Node<Tag>) -> Graph.Node<Tag>?) -> Payload
+        ) {
+            self.init(adjacent: adjacent, map: mapNodes)
+        }
+
         @inlinable
         public func adjacent(_ payload: Payload) -> Adjacent {
             _adjacent(payload)
@@ -36,6 +45,15 @@ extension Graph.Remappable {
             _ transform: (Graph.Node<Tag>) -> Graph.Node<Tag>?
         ) -> Payload {
             _map(payload, transform)
+        }
+
+        @available(*, deprecated, renamed: "map(_:_:)")
+        @inlinable
+        public func mapNodes(
+            _ payload: Payload,
+            _ transform: (Graph.Node<Tag>) -> Graph.Node<Tag>?
+        ) -> Payload {
+            map(payload, transform)
         }
 
         @inlinable

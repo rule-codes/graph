@@ -87,11 +87,21 @@ extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
 
 extension Graph.Sequential.Builder {
 
+    /// Allocates a placeholder node with the default payload, so that a payload can name the node before its
+    /// own payload is known. Replace the placeholder with ``fill(_:with:)`` or the subscript before `build()`.
     @inlinable
-    public mutating func reserve(
+    public mutating func placeholder(
         using default: Graph.Default.Value<Payload>
     ) -> Graph.Node<Tag> {
         allocate(`default`.value)
+    }
+
+    @available(*, deprecated, renamed: "placeholder(using:)")
+    @inlinable
+    public mutating func allocateHole(
+        using default: Graph.Default.Value<Payload>
+    ) -> Graph.Node<Tag> {
+        placeholder(using: `default`)
     }
 
     @inlinable
@@ -102,8 +112,15 @@ extension Graph.Sequential.Builder {
 
 extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
 
+    /// Allocates a placeholder node with an empty adjacency list.
     @inlinable
-    public mutating func reserve() -> Graph.Node<Tag> {
-        reserve(using: Graph.Default.list())
+    public mutating func placeholder() -> Graph.Node<Tag> {
+        placeholder(using: Graph.Default.list())
+    }
+
+    @available(*, deprecated, renamed: "placeholder()")
+    @inlinable
+    public mutating func allocateHole() -> Graph.Node<Tag> {
+        placeholder()
     }
 }

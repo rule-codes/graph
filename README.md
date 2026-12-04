@@ -5,7 +5,7 @@ Use this package when your data is a directed graph whose nodes are built once a
 ## Laws
 
 - A `Graph.Node<Tag>` is the node's position in allocation order: the n-th payload allocated is node n. `Graph.Sequential.nodes` runs from 0 up to `count - 1` in that order.
-- A payload can only name nodes that already exist. To refer to a node before its payload is known (forward edges, cycles, self-loops), reserve it with `Graph.Sequential.Builder.reserve(using:)`, then replace the placeholder with `Graph.Sequential.Builder.fill(_:with:)` or the builder's subscript before `build()`. Nothing checks that every hole was filled.
+- A payload can only name nodes that already exist. To refer to a node before its payload is known (forward edges, cycles, self-loops), allocate a placeholder for it with `Graph.Sequential.Builder.placeholder(using:)`, then replace the placeholder with `Graph.Sequential.Builder.fill(_:with:)` or the builder's subscript before `build()`. Nothing checks that every placeholder was filled.
 - `Graph.Sequential.Builder.build()` with `Graph.Adjacency.List<Tag>` payloads, and `Graph.Sequential.Builder.build(using:)` with any payload, trap if a successor is at or beyond `count`. For other payloads, plain `build()` cannot see the successors and does not check them; an out-of-range successor then traps when an algorithm reads it.
 - `Graph.Sequential.Path.exists(from:to:)` returns `false`, and `Graph.Sequential.Path.shortest(from:to:)` and `Graph.Sequential.Path.weighted(from:to:weight:)` return `nil`, when the source or the target is out of range.
 - `Graph.Sequential.Reverse.reachable(to:)` returns an empty set for an out-of-range target.

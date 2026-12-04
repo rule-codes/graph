@@ -66,5 +66,11 @@
 
             return builder.build()
         }
+
+        @available(*, deprecated, renamed: "closure()")
+        @inlinable
+        public func transitiveClosure() -> Graph.Sequential<Tag, Graph.Adjacency.List<Tag>> {
+            closure()
+        }
     }
 #endif
