@@ -1,17 +1,12 @@
 #if Algorithms
-    internal import Array
-    public import Array_Primitive
+    public import Array
     import Bit_Vector
     internal import Buffer
     public import Buffer_Linear
     internal import Buffer_Ring
     import Collection
     internal import Memory
-    internal import Memory_Allocator
-    internal import Memory_Allocator_Pool
-    internal import Memory_Allocator_Protocol
-    internal import Memory_Pool
-    internal import Buffer_Shared
+    internal import Buffer_Sharing
     import Stack
     internal import Storage
     internal import Store

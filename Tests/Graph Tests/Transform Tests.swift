@@ -2,13 +2,11 @@
     import Buffer
     import Buffer_Linear
     import Graph
-    import Hash_Indexed_Primitive
-    import Hash_Table_Primitive
+    import Hash_Table_Indexed
+    import Hash_Table
     import Memory
-    import Memory_Allocator
     import Ordinal
     import Set_Ordered
-    import Set_Ordered_Primitive
     import Storage
     import Tagged
     import Testing

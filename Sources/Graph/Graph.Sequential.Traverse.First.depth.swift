@@ -1,7 +1,7 @@
 #if Algorithms
     public import Array
     internal import Buffer_Linear
-    import Buffer_Shared
+    import Buffer_Sharing
 
     extension Graph.Sequential.Traverse.First {
 

@@ -5,11 +5,9 @@
     public import Buffer_Linear
     public import Collection
     public import Fixed
-    public import Heap_Primitive
+    public import Heap
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
-    public import Buffer_Shared
+    public import Buffer_Sharing
     public import Storage
     public import Tagged
     import Vector

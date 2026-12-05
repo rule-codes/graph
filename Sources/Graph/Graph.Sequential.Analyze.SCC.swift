@@ -6,9 +6,7 @@
     public import Collection
     public import Fixed
     public import Memory
-    public import Memory_Allocator
-    internal import Memory_Allocator_Protocol
-    public import Buffer_Shared
+    public import Buffer_Sharing
     public import Stack
     public import Storage
     public import Tagged

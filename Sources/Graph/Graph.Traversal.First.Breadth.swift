@@ -1,6 +1,5 @@
 #if Algorithms
     public import Array
-    public import Array_Primitive
     public import Bit_Vector
     public import Buffer
     public import Buffer_Linear
@@ -8,11 +7,8 @@
     public import Collection
     internal import Iterator
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
-    public import Buffer_Shared
+    public import Buffer_Sharing
     public import Queue
-    public import Queue_Primitive
     public import Storage
     public import Tagged
     import Vector

@@ -4,15 +4,12 @@
     public import Buffer
     public import Buffer_Linear
     public import Collection
-    public import Hash_Indexed_Primitive
-    public import Hash_Table_Primitive
+    public import Hash_Table_Indexed
+    public import Hash_Table
     public import Memory
-    public import Memory_Allocator
-    internal import Memory_Allocator_Protocol
-    public import Buffer_Shared
+    public import Buffer_Sharing
     internal import Set
     public import Set_Ordered
-    public import Set_Ordered_Primitive
     public import Stack
     public import Storage
     public import Tagged

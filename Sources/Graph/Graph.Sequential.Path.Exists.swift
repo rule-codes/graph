@@ -6,11 +6,8 @@
     public import Buffer_Ring
     public import Collection
     public import Memory
-    public import Memory_Allocator
-    public import Memory_Allocator_Protocol
-    public import Buffer_Shared
+    public import Buffer_Sharing
     public import Queue
-    public import Queue_Primitive
     public import Storage
     public import Tagged
     import Vector
