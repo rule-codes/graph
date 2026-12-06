@@ -1,4 +1,5 @@
 public import Array
+
 extension Graph.Adjacency {
 
     @frozen
@@ -14,10 +15,13 @@ extension Graph.Adjacency {
         public init(adjacent: @escaping (Payload) -> Adjacent) {
             self._adjacent = adjacent
         }
+    }
+}
 
-        @inlinable
-        public func adjacent(_ payload: Payload) -> Adjacent {
-            _adjacent(payload)
-        }
+extension Graph.Adjacency.Extract where Tag: ~Copyable & ~Escapable {
+
+    @inlinable
+    public func adjacent(_ payload: Payload) -> Adjacent {
+        _adjacent(payload)
     }
 }

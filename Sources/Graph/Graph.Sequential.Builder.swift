@@ -20,13 +20,13 @@ extension Graph.Sequential {
         @inlinable
         public init() {
 
-            self.storage = Array<Payload>.Shared()
+            self.storage = .init()
         }
 
         @inlinable
         public init(capacity: Graph.Node<Tag>.Count) {
 
-            self.storage = Array<Payload>.Shared(initialCapacity: capacity.retag(Payload.self))
+            self.storage = .init(initialCapacity: capacity.retag(Payload.self))
         }
     }
 }
@@ -91,14 +91,6 @@ extension Graph.Sequential.Builder {
         allocate(`default`.value)
     }
 
-    @available(*, deprecated, renamed: "placeholder(using:)")
-    @inlinable
-    public mutating func allocateHole(
-        using default: Graph.Default.Value<Payload>
-    ) -> Graph.Node<Tag> {
-        placeholder(using: `default`)
-    }
-
     @inlinable
     public mutating func fill(_ node: Graph.Node<Tag>, with payload: Payload) {
         storage[node.retag(Payload.self)] = payload
@@ -111,11 +103,5 @@ extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
     @inlinable
     public mutating func placeholder() -> Graph.Node<Tag> {
         placeholder(using: Graph.Default.list())
-    }
-
-    @available(*, deprecated, renamed: "placeholder()")
-    @inlinable
-    public mutating func allocateHole() -> Graph.Node<Tag> {
-        placeholder()
     }
 }

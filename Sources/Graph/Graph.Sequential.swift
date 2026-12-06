@@ -23,24 +23,27 @@ extension Graph {
         init(storage: Tagged<Tag, Array<Payload>.Shared>) {
             self.storage = storage
         }
+    }
+}
 
-        @inlinable
-        public var count: Node<Tag>.Count {
-            storage.count
-        }
+extension Graph.Sequential where Tag: ~Copyable & ~Escapable {
 
-        @inlinable
-        public var isEmpty: Bool { storage.isEmpty }
+    @inlinable
+    public var count: Graph.Node<Tag>.Count {
+        storage.count
+    }
 
-        @inlinable
-        public subscript(node: Node<Tag>) -> Payload {
-            storage[node]
-        }
+    @inlinable
+    public var isEmpty: Bool { storage.isEmpty }
 
-        @inlinable
-        public var nodes: some Swift::Collection<Node<Tag>> {
-            (0..<UInt(Int(bitPattern: count))).lazy.map { Node<Tag>(_unchecked: Ordinal($0)) }
-        }
+    @inlinable
+    public subscript(node: Graph.Node<Tag>) -> Payload {
+        storage[node]
+    }
+
+    @inlinable
+    public var nodes: some Swift::Collection<Graph.Node<Tag>> {
+        (0..<UInt(Int(bitPattern: count))).lazy.map { Graph.Node<Tag>(_unchecked: Ordinal($0)) }
     }
 }
 

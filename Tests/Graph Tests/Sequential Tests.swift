@@ -4,16 +4,16 @@ import Set_Ordered
 import Tagged
 import Testing
 
-private enum TestTag {}
+private enum Fixture {}
 
 private struct TestPayload: Sendable {
     let name: String
-    let successors: [Graph.Node<TestTag>]
+    let successors: [Graph.Node<Fixture>]
 }
 
 extension TestPayload {
 
-    static var extract: Graph.Adjacency.Extract<TestPayload, TestTag, [Graph.Node<TestTag>]> {
+    static var extract: Graph.Adjacency.Extract<TestPayload, Fixture, [Graph.Node<Fixture>]> {
         Graph.Adjacency.Extract { $0.successors }
     }
 
@@ -22,137 +22,141 @@ extension TestPayload {
     }
 }
 
-@Suite
-struct `Graph Sequential Tests` {
-    @Test
-    func `Empty graph has zero count`() {
-        let builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-        let graph = builder.build()
+extension Graph {
+    @Suite
+    struct Construction {
+        @Test
+        func `Empty graph has zero count`() {
+            let builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+            let graph = builder.build()
 
-        #expect(graph.count == 0)
-        #expect(graph.isEmpty)
-    }
-
-    @Test
-    func `Single node graph`() {
-        var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-        let node = builder.allocate(TestPayload(name: "A", successors: []))
-        let graph = builder.build()
-
-        #expect(graph.count == 1)
-        #expect(!graph.isEmpty)
-        #expect(graph[node].name == "A")
-    }
-
-    @Test
-    func `Multiple nodes preserve order`() {
-        var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-        let a = builder.allocate(TestPayload(name: "A", successors: []))
-        let b = builder.allocate(TestPayload(name: "B", successors: []))
-        let c = builder.allocate(TestPayload(name: "C", successors: []))
-        let graph = builder.build()
-
-        #expect(graph.count == 3)
-        #expect(graph[a].name == "A")
-        #expect(graph[b].name == "B")
-        #expect(graph[c].name == "C")
-    }
-
-    @Test
-    func `Nodes iteration`() {
-        var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-        _ = builder.allocate(TestPayload(name: "A", successors: []))
-        _ = builder.allocate(TestPayload(name: "B", successors: []))
-        _ = builder.allocate(TestPayload(name: "C", successors: []))
-        let graph = builder.build()
-
-        var names: [String] = []
-        for node in graph.nodes {
-            names.append(graph[node].name)
+            #expect(graph.count == 0)
+            #expect(graph.isEmpty)
         }
-        #expect(names == ["A", "B", "C"])
+
+        @Test
+        func `Single node graph`() {
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+            let node = builder.allocate(TestPayload(name: "A", successors: []))
+            let graph = builder.build()
+
+            #expect(graph.count == 1)
+            #expect(!graph.isEmpty)
+            #expect(graph[node].name == "A")
+        }
+
+        @Test
+        func `Multiple nodes preserve order`() {
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+            let a = builder.allocate(TestPayload(name: "A", successors: []))
+            let b = builder.allocate(TestPayload(name: "B", successors: []))
+            let c = builder.allocate(TestPayload(name: "C", successors: []))
+            let graph = builder.build()
+
+            #expect(graph.count == 3)
+            #expect(graph[a].name == "A")
+            #expect(graph[b].name == "B")
+            #expect(graph[c].name == "C")
+        }
+
+        @Test
+        func `Nodes iteration`() {
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+            _ = builder.allocate(TestPayload(name: "A", successors: []))
+            _ = builder.allocate(TestPayload(name: "B", successors: []))
+            _ = builder.allocate(TestPayload(name: "C", successors: []))
+            let graph = builder.build()
+
+            var names: [String] = []
+            for node in graph.nodes {
+                names.append(graph[node].name)
+            }
+            #expect(names == ["A", "B", "C"])
+        }
     }
 }
 
-@Suite
-struct `Graph Sequential Builder Tests` {
-    @Test
-    func `Builder with capacity`() {
-        var builder = Graph.Sequential<TestTag, TestPayload>.Builder(capacity: 10)
-        _ = builder.allocate(TestPayload(name: "A", successors: []))
-        #expect(builder.count == 1)
-    }
-
-    @Test
-    func `Builder subscript access`() {
-        var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-        let node = builder.allocate(TestPayload(name: "A", successors: []))
-        #expect(builder[node].name == "A")
-
-        builder[node] = TestPayload(name: "Updated", successors: [])
-        #expect(builder[node].name == "Updated")
-    }
-
-    @Test
-    func `Hole allocation and fill`() {
-        var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-        let hole = builder.placeholder(using: TestPayload.defaultValue)
-        #expect(builder[hole].name == "hole")
-
-        builder.fill(hole, with: TestPayload(name: "Filled", successors: []))
-        #expect(builder[hole].name == "Filled")
-    }
-
-    @Test
-    func `Forward reference via holes`() {
-        var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-
-        let a = builder.placeholder(using: TestPayload.defaultValue)
-        let b = builder.allocate(TestPayload(name: "B", successors: [a]))
-
-        builder.fill(a, with: TestPayload(name: "A", successors: [b]))
-
-        let graph = builder.build()
-
-        #expect(graph[a].name == "A")
-        #expect(graph[b].name == "B")
-        #expect(graph[a].successors == [b])
-        #expect(graph[b].successors == [a])
-    }
-
-    @Test
-    func `Checked build accepts in-range successors`() {
-        var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-
-        let a = builder.placeholder(using: TestPayload.defaultValue)
-        let b = builder.allocate(TestPayload(name: "B", successors: [a]))
-        builder.fill(a, with: TestPayload(name: "A", successors: [b, a]))
-
-        let graph = builder.build(using: TestPayload.extract)
-
-        #expect(graph.count == 2)
-        #expect(graph[a].successors == [b, a])
-    }
-
-    #if os(macOS) || os(Linux) || os(Windows)
+extension Graph {
+    @Suite
+    struct Building {
         @Test
-        func `Checked build traps on an out-of-range successor`() async {
-            await #expect(processExitsWith: .failure) {
-                var builder = Graph.Sequential<TestTag, TestPayload>.Builder()
-                let a = builder.allocate(TestPayload(name: "A", successors: []))
-                builder.fill(a, with: TestPayload(name: "A", successors: [Graph.Node<TestTag>(_unchecked: Ordinal(1))]))
-                _ = builder.build(using: TestPayload.extract)
-            }
+        func `Builder with capacity`() {
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder(capacity: 10)
+            _ = builder.allocate(TestPayload(name: "A", successors: []))
+            #expect(builder.count == 1)
         }
 
         @Test
-        func `Adjacency list build traps on an out-of-range successor`() async {
-            await #expect(processExitsWith: .failure) {
-                var builder = Graph.Sequential<TestTag, Graph.Adjacency.List<TestTag>>.Builder()
-                let a = builder.placeholder()
-                builder.fill(a, with: Graph.Adjacency.List(adjacent: [Graph.Node<TestTag>(_unchecked: Ordinal(1))]))
-                _ = builder.build()
-            }
+        func `Builder subscript access`() {
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+            let node = builder.allocate(TestPayload(name: "A", successors: []))
+            #expect(builder[node].name == "A")
+
+            builder[node] = TestPayload(name: "Updated", successors: [])
+            #expect(builder[node].name == "Updated")
         }
-    #endif
+
+        @Test
+        func `Hole allocation and fill`() {
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+            let hole = builder.placeholder(using: TestPayload.defaultValue)
+            #expect(builder[hole].name == "hole")
+
+            builder.fill(hole, with: TestPayload(name: "Filled", successors: []))
+            #expect(builder[hole].name == "Filled")
+        }
+
+        @Test
+        func `Forward reference via holes`() {
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+
+            let a = builder.placeholder(using: TestPayload.defaultValue)
+            let b = builder.allocate(TestPayload(name: "B", successors: [a]))
+
+            builder.fill(a, with: TestPayload(name: "A", successors: [b]))
+
+            let graph = builder.build()
+
+            #expect(graph[a].name == "A")
+            #expect(graph[b].name == "B")
+            #expect(graph[a].successors == [b])
+            #expect(graph[b].successors == [a])
+        }
+
+        @Test
+        func `Checked build accepts in-range successors`() {
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+
+            let a = builder.placeholder(using: TestPayload.defaultValue)
+            let b = builder.allocate(TestPayload(name: "B", successors: [a]))
+            builder.fill(a, with: TestPayload(name: "A", successors: [b, a]))
+
+            let graph = builder.build(using: TestPayload.extract)
+
+            #expect(graph.count == 2)
+            #expect(graph[a].successors == [b, a])
+        }
+
+        #if os(macOS) || os(Linux) || os(Windows)
+            @Test
+            func `Checked build traps on an out-of-range successor`() async {
+                await #expect(processExitsWith: .failure) {
+                    var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+                    let a = builder.allocate(TestPayload(name: "A", successors: []))
+                    builder.fill(a, with: TestPayload(name: "A", successors: [Graph.Node<Fixture>(_unchecked: Ordinal(1))]))
+                    _ = builder.build(using: TestPayload.extract)
+                }
+            }
+
+            @Test
+            func `Adjacency list build traps on an out-of-range successor`() async {
+                await #expect(processExitsWith: .failure) {
+                    var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
+                    let a = builder.placeholder()
+                    builder.fill(a, with: Graph.Adjacency.List(adjacent: [Graph.Node<Fixture>(_unchecked: Ordinal(1))]))
+                    _ = builder.build()
+                }
+            }
+        #endif
+    }
 }

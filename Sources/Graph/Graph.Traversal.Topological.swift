@@ -22,8 +22,6 @@
             Adjacent: Swift::Sequence<Graph.Node<Tag>>
         >: Swift::Sequence {
 
-            public typealias Element = (node: Graph.Node<Tag>, payload: Payload)
-
             @usableFromInline
             let elements: [(node: Graph.Node<Tag>, payload: Payload)]?
 
@@ -35,74 +33,79 @@
             ) {
                 self.elements = Self.computeOrder(storage: storage, roots: roots, extract: extract)
             }
+        }
+    }
 
-            @usableFromInline
-            static func computeOrder(
-                storage: Tagged<Tag, Array<Payload>.Shared>,
-                roots: some Swift::Sequence<Graph.Node<Tag>>,
-                extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
-            ) -> [Element]? {
-                let count = storage.count
-                guard count > .zero else { return [] }
+    extension Graph.Traversal.Topological where Tag: ~Copyable & ~Escapable {
 
-                let visited = Bit.Vector(capacity: count.retag(Bit.self))
-                let visiting = Bit.Vector(capacity: count.retag(Bit.self))
-                var result: [Element] = []
-                result.reserveCapacity(count)
+        public typealias Element = (node: Graph.Node<Tag>, payload: Payload)
 
-                var stack = Stack<(node: Graph.Node<Tag>, entering: Bool)>()
+        @usableFromInline
+        static func computeOrder(
+            storage: Tagged<Tag, Array<Payload>.Shared>,
+            roots: some Swift::Sequence<Graph.Node<Tag>>,
+            extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
+        ) -> [Element]? {
+            let count = storage.count
+            guard count > .zero else { return [] }
 
-                for root in roots where root < count {
-                    let rootIdx = root.retag(Bit.self)
-                    if visited[rootIdx] { continue }
+            let visited = Bit.Vector(capacity: count.retag(Bit.self))
+            let visiting = Bit.Vector(capacity: count.retag(Bit.self))
+            var result: [Element] = []
+            result.reserveCapacity(count)
 
-                    stack.push((root, true))
+            var stack = Stack<(node: Graph.Node<Tag>, entering: Bool)>()
 
-                    while let (node, entering) = stack.pop() {
-                        let nodeIdx = node.retag(Bit.self)
+            for root in roots where root < count {
+                let rootIdx = root.retag(Bit.self)
+                if visited[rootIdx] { continue }
 
-                        if entering {
+                stack.push((root, true))
 
-                            if visited[nodeIdx] { continue }
-                            if visiting[nodeIdx] {
+                while let (node, entering) = stack.pop() {
+                    let nodeIdx = node.retag(Bit.self)
+
+                    if entering {
+
+                        if visited[nodeIdx] { continue }
+                        if visiting[nodeIdx] {
+
+                            return nil
+                        }
+
+                        visiting[nodeIdx] = true
+
+                        stack.push((node, false))
+
+                        let payload = storage[node]
+                        for adjacent in extract.adjacent(payload) {
+                            let adjIdx = adjacent.retag(Bit.self)
+                            if !visited[adjIdx] && !visiting[adjIdx] {
+                                stack.push((adjacent, true))
+                            } else if visiting[adjIdx] {
 
                                 return nil
                             }
-
-                            visiting[nodeIdx] = true
-
-                            stack.push((node, false))
-
-                            let payload = storage[node]
-                            for adjacent in extract.adjacent(payload) {
-                                let adjIdx = adjacent.retag(Bit.self)
-                                if !visited[adjIdx] && !visiting[adjIdx] {
-                                    stack.push((adjacent, true))
-                                } else if visiting[adjIdx] {
-
-                                    return nil
-                                }
-                            }
-                        } else {
-
-                            visiting[nodeIdx] = false
-                            visited[nodeIdx] = true
-                            result.append((node, storage[node]))
                         }
+                    } else {
+
+                        visiting[nodeIdx] = false
+                        visited[nodeIdx] = true
+                        result.append((node, storage[node]))
                     }
                 }
-
-                result.reverse()
-                return result
             }
 
-            @inlinable
-            public var hasCycles: Bool { elements == nil }
+            result.reverse()
+            return result
+        }
 
-            @inlinable
-            public func makeIterator() -> IndexingIterator<[Element]> {
-                (elements ?? []).makeIterator()
-            }
+        @inlinable
+        public var hasCycles: Bool { elements == nil }
+
+        @inlinable
+        public func makeIterator() -> IndexingIterator<[Element]> {
+            (elements ?? []).makeIterator()
         }
     }
 #endif

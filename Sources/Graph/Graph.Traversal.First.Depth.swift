@@ -24,32 +24,6 @@
             Adjacent: Swift::Sequence<Graph.Node<Tag>>
         >: ~Copyable, Iterator.Chunk.`Protocol` {
 
-            public typealias Element = (node: Graph.Node<Tag>, payload: Payload)
-
-            public typealias Failure = Never
-
-            @safe
-            @usableFromInline
-            final class _ElementBox {
-                @usableFromInline
-                let pointer: UnsafeMutablePointer<Element>
-
-                @usableFromInline
-                var isInitialized: Bool = false
-
-                @usableFromInline
-                init() {
-                    unsafe pointer = .allocate(capacity: 1)
-                }
-
-                deinit {
-                    if isInitialized {
-                        unsafe pointer.deinitialize(count: 1)
-                    }
-                    unsafe pointer.deallocate()
-                }
-            }
-
             @usableFromInline
             let storage: Tagged<Tag, Array<Payload>.Shared>
 
@@ -63,7 +37,7 @@
             var visited: Bit.Vector
 
             @usableFromInline
-            let _elementBox: _ElementBox
+            let _elementBox: Graph.Traversal.First.Slot<Element>
 
             @usableFromInline
             init(
@@ -75,59 +49,66 @@
                 self.extract = extract
                 self.stack = Stack()
                 self.visited = Bit.Vector(capacity: storage.count.retag(Bit.self))
-                self._elementBox = _ElementBox()
+                self._elementBox = Graph.Traversal.First.Slot()
 
                 for root in roots where root < storage.count {
                     stack.push(root)
                 }
             }
+        }
+    }
 
-            @_lifetime(&self)
-            @inlinable
-            public mutating func next(
-                maximumCount: some Carrier.`Protocol`<Cardinal>
-            ) -> Swift::Span<Element> {
+    extension Graph.Traversal.First.Depth where Tag: ~Copyable & ~Escapable {
 
-                let box = _elementBox
-                let pointer = unsafe box.pointer
-                guard maximumCount.underlying > .zero else {
-                    let span = unsafe Span(_unsafeStart: pointer, count: 0)
-                    return unsafe _overrideLifetime(span, mutating: &self)
-                }
-                guard let value = next() else {
-                    let span = unsafe Span(_unsafeStart: pointer, count: 0)
-                    return unsafe _overrideLifetime(span, mutating: &self)
-                }
-                if box.isInitialized {
-                    unsafe pointer.pointee = value
-                } else {
-                    unsafe pointer.initialize(to: value)
-                    box.isInitialized = true
-                }
-                let span = unsafe Span(_unsafeStart: pointer, count: 1)
+        public typealias Element = (node: Graph.Node<Tag>, payload: Payload)
+
+        public typealias Failure = Never
+
+        @_lifetime(&self)
+        @inlinable
+        public mutating func next(
+            maximumCount: some Carrier.`Protocol`<Cardinal>
+        ) -> Swift::Span<Element> {
+
+            let box = _elementBox
+            let pointer = unsafe box.pointer
+            guard maximumCount.underlying > .zero else {
+                let span = unsafe Span(_unsafeStart: pointer, count: 0)
                 return unsafe _overrideLifetime(span, mutating: &self)
             }
-
-            @inlinable
-            public mutating func next() -> Element? {
-                while let node = stack.pop() {
-                    let idx = node.retag(Bit.self)
-                    guard !visited[idx] else { continue }
-                    visited[idx] = true
-
-                    let payload = storage[node]
-
-                    for adjacent in extract.adjacent(payload) {
-                        let adjIdx = adjacent.retag(Bit.self)
-                        if !visited[adjIdx] {
-                            stack.push(adjacent)
-                        }
-                    }
-
-                    return (node, payload)
-                }
-                return nil
+            guard let value = next() else {
+                let span = unsafe Span(_unsafeStart: pointer, count: 0)
+                return unsafe _overrideLifetime(span, mutating: &self)
             }
+            if box.isInitialized {
+                unsafe pointer.pointee = value
+            } else {
+                unsafe pointer.initialize(to: value)
+                box.isInitialized = true
+            }
+            let span = unsafe Span(_unsafeStart: pointer, count: 1)
+            return unsafe _overrideLifetime(span, mutating: &self)
+        }
+
+        @inlinable
+        public mutating func next() -> Element? {
+            while let node = stack.pop() {
+                let idx = node.retag(Bit.self)
+                guard !visited[idx] else { continue }
+                visited[idx] = true
+
+                let payload = storage[node]
+
+                for adjacent in extract.adjacent(payload) {
+                    let adjIdx = adjacent.retag(Bit.self)
+                    if !visited[adjIdx] {
+                        stack.push(adjacent)
+                    }
+                }
+
+                return (node, payload)
+            }
+            return nil
         }
     }
 #endif
