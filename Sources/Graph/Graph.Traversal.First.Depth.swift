@@ -16,8 +16,8 @@
 
     extension Graph.Traversal.First {
 
+        // UNFROZEN: the traversal state follows the algorithm and will grow.
         @safe
-        @frozen
         public struct Depth<
             Tag: ~Copyable & ~Escapable,
             Payload,

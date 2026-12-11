@@ -15,7 +15,7 @@
 
     extension Graph.Traversal {
 
-        @frozen
+        // UNFROZEN: the traversal state follows the algorithm, which may become lazy.
         public struct Topological<
             Tag: ~Copyable & ~Escapable,
             Payload,
