@@ -55,7 +55,6 @@ extension Graph.Sequential.Builder {
         Graph.Sequential(storage: Tagged<Tag, Array<Payload>.Shared>(storage))
     }
 
-    /// Builds the graph, trapping if any payload names a successor at or beyond `count`.
     @inlinable
     public consuming func build<Adjacent: Swift::Sequence<Graph.Node<Tag>>>(
         using extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
@@ -73,7 +72,6 @@ extension Graph.Sequential.Builder {
 
 extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
 
-    /// Builds the graph, trapping if any adjacency list names a successor at or beyond `count`.
     @inlinable
     public consuming func build() -> Graph.Sequential<Tag, Payload> {
         build(using: .list)
@@ -82,8 +80,6 @@ extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
 
 extension Graph.Sequential.Builder {
 
-    /// Allocates a placeholder node with the default payload, so that a payload can name the node before its
-    /// own payload is known. Replace the placeholder with ``fill(_:with:)`` or the subscript before `build()`.
     @inlinable
     public mutating func placeholder(
         using default: Graph.Default.Value<Payload>
@@ -99,7 +95,6 @@ extension Graph.Sequential.Builder {
 
 extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
 
-    /// Allocates a placeholder node with an empty adjacency list.
     @inlinable
     public mutating func placeholder() -> Graph.Node<Tag> {
         placeholder(using: Graph.Default.list())

@@ -13,9 +13,6 @@ extension Graph.Remappable {
         @usableFromInline
         let _map: (Payload, (Graph.Node<Tag>) -> Graph.Node<Tag>?) -> Payload
 
-        /// - Parameter map: Rewrites every node reference in a payload through the
-        ///   transform. The transform returns `nil` for a node that no longer exists, and the
-        ///   payload must drop the edge to it.
         @inlinable
         public init(
             adjacent: @escaping (Payload) -> Adjacent,

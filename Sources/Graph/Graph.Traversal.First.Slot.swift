@@ -3,7 +3,6 @@
 
     extension Graph.Traversal.First {
 
-        /// The one element a traversal's chunk span points at, kept alive between calls.
         @safe
         @usableFromInline
         final class Slot<Element> {
