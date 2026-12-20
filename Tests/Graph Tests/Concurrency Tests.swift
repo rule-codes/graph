@@ -60,7 +60,7 @@
         @Suite
         struct Concurrency {
 
-            @Test(arguments: [4, 16])
+            @Test(.timeLimit(.minutes(1)), arguments: [4, 16])
             func `concurrent traversals are bit-exact against the sequential references`(width: Int) async {
                 let (graph, root) = buildLayeredGraph(layers: 6, width: 5)
                 let depthReference = depthOrder(graph, from: root)
@@ -89,7 +89,7 @@
                 #expect(outcomes.allSatisfy { $0 })
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `traversals stay exact while sibling copies churn the boxes' refcounts`() async {
                 let (graph, root) = buildLayeredGraph(layers: 5, width: 4)
                 let depthReference = depthOrder(graph, from: root)

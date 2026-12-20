@@ -138,7 +138,7 @@ extension Graph {
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Checked build traps on an out-of-range successor`() async {
                 await #expect(processExitsWith: .failure) {
                     var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
@@ -148,7 +148,7 @@ extension Graph {
                 }
             }
 
-            @Test
+            @Test(.timeLimit(.minutes(1)))
             func `Adjacency list build traps on an out-of-range successor`() async {
                 await #expect(processExitsWith: .failure) {
                     var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
