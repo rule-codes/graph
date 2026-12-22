@@ -48,25 +48,6 @@
         }
     }
 
-    extension Graph.Sequential.Traverse where Payload == Graph.Adjacency.List<Tag> {
-
-        @inlinable
-        public func topological(
-            from roots: some Swift::Sequence<Graph.Node<Tag>>
-        ) -> Graph.Traversal.Topological<Tag, Payload, [Graph.Node<Tag>]> {
-            topological(from: roots, using: .list)
-        }
-
-        @inlinable
-        public func topological(
-            from root: Graph.Node<Tag>
-        ) -> Graph.Traversal.Topological<Tag, Payload, [Graph.Node<Tag>]> {
-            topological(from: Swift::CollectionOfOne(root), using: .list)
-        }
-
-        @inlinable
-        public func topological() -> Graph.Traversal.Topological<Tag, Payload, [Graph.Node<Tag>]> {
-            topological(from: graph.nodes, using: .list)
-        }
-    }
+    extension Graph.Sequential.Traverse: Swift.Equatable where Payload: Swift.Equatable {}
+    extension Graph.Sequential.Traverse: Swift.Hashable where Payload: Swift.Hashable {}
 #endif

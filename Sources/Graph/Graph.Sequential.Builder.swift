@@ -100,3 +100,7 @@ extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
         placeholder(using: Graph.Default.list())
     }
 }
+
+extension Graph.Sequential.Builder: Swift.Sendable where Payload: Swift.Sendable {}
+extension Graph.Sequential.Builder: Swift.Equatable where Payload: Swift.Equatable {}
+extension Graph.Sequential.Builder: Swift.Hashable where Payload: Swift.Hashable {}

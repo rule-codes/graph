@@ -32,11 +32,6 @@
         static func < (lhs: Self, rhs: Self) -> Bool {
             lhs.distance < rhs.distance
         }
-
-        @usableFromInline
-        static func == (lhs: Self, rhs: Self) -> Bool {
-            lhs.distance == rhs.distance && lhs.node == rhs.node
-        }
     }
 
     extension Graph.Sequential.Path {

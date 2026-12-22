@@ -208,6 +208,20 @@
             }
 
             @Test
+            func `SCCs of every node cover nodes no root reaches`() {
+                var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
+
+                let a = builder.allocate(TestPayload(name: "A", successors: []))
+                let b = builder.allocate(TestPayload(name: "B", successors: [a]))
+                builder[a] = TestPayload(name: "A", successors: [b])
+                let alone = builder.allocate(TestPayload(name: "C", successors: []))
+
+                let sccs = builder.build().analyze(using: TestPayload.extract).scc()
+
+                #expect(sccs.map(Set.init) == [[a, b], [alone]])
+            }
+
+            @Test
             func `Self-loop is SCC`() {
                 var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
 

@@ -331,6 +331,7 @@
 
                 let order = cyclicGraph.traverse.topological(from: a, using: TestPayload.extract)
                 #expect(order.hasCycles)
+                #expect(order.map(\.node).isEmpty)
             }
 
             @Test

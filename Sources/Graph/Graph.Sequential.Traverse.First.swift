@@ -31,14 +31,6 @@
         }
     }
 
-    extension Graph.Sequential.Traverse where Payload == Graph.Adjacency.List<Tag> {
-
-        @inlinable
-        public var first: First<[Graph.Node<Tag>]> {
-            first(using: .list)
-        }
-    }
-
     extension Graph.Sequential.Traverse.First {
 
         @inlinable

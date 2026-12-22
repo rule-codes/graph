@@ -48,3 +48,6 @@ extension Graph.Sequential where Tag: ~Copyable & ~Escapable {
 }
 
 extension Graph.Sequential: Sendable where Tag: ~Copyable & ~Escapable, Payload: Sendable {}
+
+extension Graph.Sequential: Swift.Equatable where Tag: ~Copyable & ~Escapable, Payload: Swift.Equatable {}
+extension Graph.Sequential: Swift.Hashable where Tag: ~Copyable & ~Escapable, Payload: Swift.Hashable {}

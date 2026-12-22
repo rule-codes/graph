@@ -48,9 +48,9 @@
     extension Graph.Sequential.Transform {
 
         @inlinable
-        public func subgraph<Adjacent: Swift::Sequence<Graph.Node<Tag>>>(
+        public func subgraph(
             inducedBy nodes: consuming __SetOrdered<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Linear>>,
-            using remap: Graph.Remappable.Remap<Payload, Tag, Adjacent>
+            using remap: Graph.Remappable.Remap<Payload, Tag>
         ) -> Graph.Sequential<Tag, Payload>? {
             let count = graph.count
 
@@ -94,4 +94,8 @@
             subgraph(inducedBy: nodes, using: .list)
         }
     }
+
+    extension Graph.Sequential.Transform: Swift.Sendable where Payload: Swift.Sendable {}
+    extension Graph.Sequential.Transform: Swift.Equatable where Payload: Swift.Equatable {}
+    extension Graph.Sequential.Transform: Swift.Hashable where Payload: Swift.Hashable {}
 #endif

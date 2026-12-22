@@ -2,7 +2,7 @@ public import Array
 extension Graph.Adjacency {
 
     @frozen
-    public struct List<Tag: ~Copyable & ~Escapable>: Sendable {
+    public struct List<Tag: ~Copyable & ~Escapable> {
 
         public var adjacent: [Graph.Node<Tag>]
 
@@ -21,3 +21,6 @@ where Payload == Graph.Adjacency.List<Tag>, Adjacent == [Graph.Node<Tag>] {
         Self { $0.adjacent }
     }
 }
+
+extension Graph.Adjacency.List: Swift.Equatable where Tag: ~Copyable & ~Escapable {}
+extension Graph.Adjacency.List: Swift.Hashable where Tag: ~Copyable & ~Escapable {}

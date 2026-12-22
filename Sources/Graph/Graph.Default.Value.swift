@@ -17,3 +17,7 @@ extension Graph.Default.Value {
     @inlinable
     public var value: Payload { _default }
 }
+
+extension Graph.Default.Value: Swift.Sendable where Payload: Swift.Sendable {}
+extension Graph.Default.Value: Swift.Equatable where Payload: Swift.Equatable {}
+extension Graph.Default.Value: Swift.Hashable where Payload: Swift.Hashable {}

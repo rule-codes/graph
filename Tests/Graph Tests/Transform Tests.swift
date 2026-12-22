@@ -216,13 +216,10 @@
 
     extension NamedPayload {
 
-        static var remap: Graph.Remappable.Remap<NamedPayload, Fixture, [Graph.Node<Fixture>]> {
-            Graph.Remappable.Remap(
-                adjacent: { $0.successors },
-                map: { payload, transform in
-                    NamedPayload(name: payload.name, successors: payload.successors.compactMap(transform))
-                }
-            )
+        static var remap: Graph.Remappable.Remap<NamedPayload, Fixture> {
+            Graph.Remappable.Remap { payload, transform in
+                NamedPayload(name: payload.name, successors: payload.successors.compactMap(transform))
+            }
         }
     }
 
