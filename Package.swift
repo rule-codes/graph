@@ -19,7 +19,6 @@ let package = Package(
     ],
     traits: [.trait(name: "Algorithms", description: "Analysis, path, traversal, reversal and transform algorithms over sequential graphs")],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/tagged",
@@ -78,7 +77,6 @@ let package = Package(
             dependencies: [
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Stack", package: "stack"),
                 .product(name: "Set", package: "set"),
                 .product(name: "Set Ordered", package: "set"),
@@ -113,11 +111,8 @@ let package = Package(
                 .product(name: "Set Ordered", package: "set"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
-                .product(name: "Store", package: "store"),
             ]
         ),
     ],
