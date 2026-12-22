@@ -19,6 +19,7 @@ let package = Package(
     ],
     traits: [.trait(name: "Algorithms", description: "Analysis, path, traversal, reversal and transform algorithms over sequential graphs")],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/tagged",
@@ -106,6 +107,7 @@ let package = Package(
                 .target(name: "Graph"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ordinal", package: "ordinal"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Hash Table", package: "hash-table"),
                 .product(name: "Hash Table Indexed", package: "hash-table"),
                 .product(name: "Set Ordered", package: "set"),
