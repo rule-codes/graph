@@ -87,5 +87,13 @@
                 Benchmark.consume(analyze.scc())
             }
         }
+
+        @Test
+        func `Graph.Sequential.Analyze.forest(weight:) sorts the edges`() {
+            let analyze = Self.diamond().graph.analyze
+            Self.record("Graph.Sequential.Analyze.forest(weight:)", expected: 3) {
+                Benchmark.consume(analyze.forest { _, _ in 1 })
+            }
+        }
     }
 #endif

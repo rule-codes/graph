@@ -153,7 +153,7 @@
         @Suite
         struct Weighted {
             @Test
-            func `Weighted path finds minimum weight`() {
+            func `Weighted path finds minimum weight`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -163,7 +163,7 @@
 
                 let graph = builder.build()
 
-                let result = graph.path.weighted(from: a, to: d) { payload, _ in
+                let result = try graph.path.weighted(from: a, to: d) { payload, _ in
 
                     if payload.adjacent.contains(d) && payload.adjacent.count == 1
                         && payload.adjacent.first == d
@@ -179,7 +179,7 @@
             }
 
             @Test
-            func `Weighted path with uniform weights equals shortest path`() {
+            func `Weighted path with uniform weights equals shortest path`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -188,7 +188,7 @@
 
                 let graph = builder.build()
 
-                let weightedResult = graph.path.weighted(from: a, to: c) { _, _ in 1 }
+                let weightedResult = try graph.path.weighted(from: a, to: c) { _, _ in 1 }
                 let shortestPath = graph.path.shortest(from: a, to: c)
 
                 #expect(weightedResult != nil)
@@ -199,21 +199,21 @@
             }
 
             @Test
-            func `Weighted path to self has zero distance`() {
+            func `Weighted path to self has zero distance`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
                 let graph = builder.build()
 
-                let result = graph.path.weighted(from: a, to: a) { _, _ in 1 }
+                let result = try graph.path.weighted(from: a, to: a) { _, _ in 1 }
                 #expect(result != nil)
                 #expect(result!.path == [a])
                 #expect(result!.distance == 0)
             }
 
             @Test
-            func `Weighted path unreachable returns nil`() {
+            func `Weighted path unreachable returns nil`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -221,12 +221,12 @@
 
                 let graph = builder.build()
 
-                let result = graph.path.weighted(from: a, to: b) { _, _ in 1 }
+                let result = try graph.path.weighted(from: a, to: b) { _, _ in 1 }
                 #expect(result == nil)
             }
 
             @Test
-            func `Weighted path prefers lower total weight`() {
+            func `Weighted path prefers lower total weight`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -236,10 +236,10 @@
 
                 let graph = builder.build()
 
-                let result = graph.path.weighted(from: a, to: c) { _, target in
-                    if target == b { return 1 }
-                    if target == d { return 50 }
-                    if target == c {
+                let result = try graph.path.weighted(from: a, to: c) { _, edge in
+                    if edge.target == b { return 1 }
+                    if edge.target == d { return 50 }
+                    if edge.target == c {
 
                         return 50
                     }

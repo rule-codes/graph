@@ -7,6 +7,7 @@
     public import Collection
     public import Fixed
     public import Memory
+    public import Ordinal
     public import Buffer_Sharing
     public import Stack
     public import Storage
@@ -320,6 +321,40 @@
         @inlinable
         public func scc() -> [[Graph.Node<Tag>]] {
             scc(from: graph.nodes)
+        }
+    }
+
+    extension Graph.Sequential.Analyze {
+
+        @inlinable
+        public func forest<Weight: Swift::Comparable & AdditiveArithmetic>(
+            weight: (Payload, Graph.Edge<Tag>) -> Weight
+        ) -> Graph.Forest<Tag, Weight> {
+            var candidates: [(edge: Graph.Edge<Tag>, weight: Weight)] = []
+            candidates.reserveCapacity(Int(bitPattern: graph.count))
+            for source in graph.nodes {
+                let payload = graph.storage[source]
+                for (position, target) in extract.adjacent(payload).enumerated() {
+                    let edge = Graph.Edge(source: source, target: target, position: Ordinal(UInt(position)))
+                    candidates.append((edge, weight(payload, edge)))
+                }
+            }
+            candidates.sort { first, second in
+                if first.weight != second.weight { return first.weight < second.weight }
+                if first.edge.source != second.edge.source { return first.edge.source < second.edge.source }
+                return first.edge.position < second.edge.position
+            }
+
+            var partition = Graph.Partition(nodes: graph.nodes)
+            var edges: [Graph.Edge<Tag>] = []
+            edges.reserveCapacity(Int(bitPattern: graph.count))
+            var total = Weight.zero
+            for candidate in candidates where partition.merge(candidate.edge.source, candidate.edge.target) {
+                edges.append(candidate.edge)
+                total += candidate.weight
+            }
+            let trees = graph.nodes.count { partition.root(of: $0) == $0 }
+            return Graph.Forest(edges: edges, weight: total, trees: trees)
         }
     }
 #endif

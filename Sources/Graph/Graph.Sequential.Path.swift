@@ -6,8 +6,10 @@
     public import Buffer_Linear
     public import Buffer_Ring
     public import Collection
+    public import Heap
     public import Memory
     public import Buffer_Sharing
+    public import Ordinal
     public import Queue
     public import Storage
     import Vector
@@ -150,6 +152,52 @@
 
             path.reverse()
             return path
+        }
+    }
+
+    extension Graph.Sequential.Path {
+
+        @inlinable
+        public func distances<Weight: Swift::Comparable & AdditiveArithmetic>(
+            from source: Graph.Node<Tag>,
+            weight: (Payload, Graph.Edge<Tag>) -> Weight
+        ) throws(Graph.Edge<Tag>.Error) -> Graph.Distances<Tag, Weight> {
+            var distances = Graph.Distances<Tag, Weight>(source: source, count: Int(bitPattern: graph.count))
+            guard source < graph.count else { return distances }
+
+            var heap = Heap<Graph.Distances<Tag, Weight>.Entry>()
+            distances.weights[Int(bitPattern: source)] = .zero
+            heap.push(.init(node: source, distance: .zero))
+
+            while let entry = heap.pop() {
+                guard distances.weights[entry.node] == entry.distance else { continue }
+
+                let payload = graph.storage[entry.node]
+                for (position, target) in extract.adjacent(payload).enumerated() {
+                    let edge = Graph.Edge(source: entry.node, target: target, position: Ordinal(UInt(position)))
+                    let step = weight(payload, edge)
+                    guard step >= .zero else { throw .negative(edge) }
+
+                    let distance = entry.distance + step
+                    if let known = distances.weights[target], known <= distance { continue }
+                    distances.weights[Int(bitPattern: target)] = distance
+                    distances.predecessors[Int(bitPattern: target)] = edge
+                    heap.push(.init(node: target, distance: distance))
+                }
+            }
+
+            return distances
+        }
+
+        @inlinable
+        public func weighted<Weight: Swift::Comparable & AdditiveArithmetic>(
+            from source: Graph.Node<Tag>,
+            to target: Graph.Node<Tag>,
+            weight: (Payload, Graph.Edge<Tag>) -> Weight
+        ) throws(Graph.Edge<Tag>.Error) -> (path: [Graph.Node<Tag>], distance: Weight)? {
+            let distances = try self.distances(from: source, weight: weight)
+            guard let distance = distances[target], let path = distances.path(to: target) else { return nil }
+            return (path, distance)
         }
     }
 #endif

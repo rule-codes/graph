@@ -26,8 +26,17 @@
         func `Graph.Sequential.Path.weighted(from:to:weight:) builds the path`() {
             let (graph, a, _, _, d) = Self.diamond()
             let path = graph.path
-            Self.record("Graph.Sequential.Path.weighted(from:to:weight:)", expected: 8) {
-                Benchmark.consume(path.weighted(from: a, to: d) { _, _ in 1 })
+            Self.record("Graph.Sequential.Path.weighted(from:to:weight:)", expected: 5) {
+                Benchmark.consume(Result { try path.weighted(from: a, to: d) { _, _ in 1 } })
+            }
+        }
+
+        @Test
+        func `Graph.Sequential.Path.distances(from:weight:) reaches every node`() {
+            let (graph, a, _, _, _) = Self.diamond()
+            let path = graph.path
+            Self.record("Graph.Sequential.Path.distances(from:weight:)", expected: 3) {
+                Benchmark.consume(Result { try path.distances(from: a) { _, _ in 1 } })
             }
         }
 
