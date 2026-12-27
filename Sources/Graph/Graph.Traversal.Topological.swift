@@ -1,17 +1,10 @@
 #if Algorithms
-    public import Array
-    import Bit_Vector
-    internal import Buffer
+    internal import Array
     public import Buffer_Linear
-    internal import Buffer_Ring
-    import Collection
-    internal import Memory
-    internal import Buffer_Sharing
-    import Stack
-    internal import Storage
-    internal import Store
+    public import Stack
+    public import Storage
+    public import Cardinal
     public import Tagged
-    import Vector
 
     extension Graph.Traversal {
 
@@ -25,13 +18,13 @@
             @usableFromInline
             let elements: [(node: Graph.Node<Tag>, payload: Payload)]?
 
-            @usableFromInline
+            @inlinable
             init(
-                storage: Tagged<Tag, Array<Payload>.Shared>,
+                graph: Graph.Sequential<Tag, Payload>,
                 roots: some Swift::Sequence<Graph.Node<Tag>>,
                 extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
             ) {
-                self.elements = Self.computeOrder(storage: storage, roots: roots, extract: extract)
+                self.elements = Self.computeOrder(graph: graph, roots: roots, extract: extract)
             }
         }
     }
@@ -40,58 +33,36 @@
 
         public typealias Element = (node: Graph.Node<Tag>, payload: Payload)
 
-        @usableFromInline
+        @inlinable
         static func computeOrder(
-            storage: Tagged<Tag, Array<Payload>.Shared>,
+            graph: Graph.Sequential<Tag, Payload>,
             roots: some Swift::Sequence<Graph.Node<Tag>>,
             extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
         ) -> [Element]? {
-            let count = storage.count
-            guard count > .zero else { return [] }
-
-            let visited = Bit.Vector(capacity: count.retag(Bit.self))
-            let visiting = Bit.Vector(capacity: count.retag(Bit.self))
+            var phases = Graph.Table<Tag, Phase>(repeating: .unvisited, count: graph.count)
             var result: [Element] = []
-            result.reserve(minimum: count)
-
+            result.reserve(minimum: graph.count)
             var stack = Stack<(node: Graph.Node<Tag>, entering: Bool)>()
 
-            for root in roots where root < count {
-                let rootIdx = root.retag(Bit.self)
-                if visited[rootIdx] { continue }
-
+            for root in roots where phases[root] == .unvisited {
                 stack.push((root, true))
 
                 while let (node, entering) = stack.pop() {
-                    let nodeIdx = node.retag(Bit.self)
+                    guard phases[node] != .visited, let payload = graph[node] else { continue }
+                    guard entering else {
+                        phases.update(node) { $0 = .visited }
+                        result.append((node, payload))
+                        continue
+                    }
 
-                    if entering {
-
-                        if visited[nodeIdx] { continue }
-                        if visiting[nodeIdx] {
-
-                            return nil
+                    phases.update(node) { $0 = .visiting }
+                    stack.push((node, false))
+                    for adjacent in extract.adjacent(payload) {
+                        switch phases[adjacent] {
+                        case .unvisited: stack.push((adjacent, true))
+                        case .visiting: return nil
+                        case .visited, nil: break
                         }
-
-                        visiting[nodeIdx] = true
-
-                        stack.push((node, false))
-
-                        let payload = storage[node]
-                        for adjacent in extract.adjacent(payload) {
-                            let adjIdx = adjacent.retag(Bit.self)
-                            if !visited[adjIdx] && !visiting[adjIdx] {
-                                stack.push((adjacent, true))
-                            } else if visiting[adjIdx] {
-
-                                return nil
-                            }
-                        }
-                    } else {
-
-                        visiting[nodeIdx] = false
-                        visited[nodeIdx] = true
-                        result.append((node, storage[node]))
                     }
                 }
             }

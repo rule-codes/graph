@@ -1,13 +1,7 @@
 public import Array
-internal import Buffer
 public import Buffer_Linear
-internal import Buffer_Ring
 public import Buffer_Sharing
-import Collection
-import Index
-internal import Memory
-internal import Storage
-internal import Store
+public import Ordinal
 public import Tagged
 
 extension Graph.Sequential {
@@ -45,36 +39,51 @@ extension Graph.Sequential.Builder {
     }
 
     @inlinable
-    public subscript(node: Graph.Node<Tag>) -> Payload {
+    public subscript(node: Graph.Node<Tag>) -> Payload? {
+        guard node < count else { return nil }
+        return self[unchecked: node]
+    }
+
+    @inlinable
+    public subscript(unchecked node: Graph.Node<Tag>) -> Payload {
         get { storage[node.retag(Payload.self)] }
         set { storage[node.retag(Payload.self)] = newValue }
     }
 
     @inlinable
     public consuming func build() -> Graph.Sequential<Tag, Payload> {
+        sealed()
+    }
+
+    @inlinable
+    consuming func sealed() -> Graph.Sequential<Tag, Payload> {
         Graph.Sequential(storage: Tagged<Tag, Array<Payload>.Shared>(storage))
     }
 
     @inlinable
     public consuming func build<Adjacent: Swift::Sequence<Graph.Node<Tag>>>(
         using extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
-    ) -> Graph.Sequential<Tag, Payload> {
-        let count = self.count
-        for index in 0..<UInt(Int(bitPattern: count)) {
-            let node = Graph.Node<Tag>(_unchecked: Ordinal(index))
-            for adjacent in extract.adjacent(self[node]) {
-                precondition(adjacent < count, "Graph.Sequential.Builder: a successor is out of range")
+    ) throws(Error) -> Graph.Sequential<Tag, Payload> {
+        let count = count
+        for index in 0..<UInt(count) {
+            let source = Graph.Node<Tag>(_unchecked: Ordinal(index))
+            var position: UInt = 0
+            for target in extract.adjacent(self[unchecked: source]) {
+                guard target < count else {
+                    throw .dangling(Graph.Edge(source: source, target: target, position: Ordinal(position)))
+                }
+                position += 1
             }
         }
-        return build()
+        return sealed()
     }
 }
 
 extension Graph.Sequential.Builder where Payload == Graph.Adjacency.List<Tag> {
 
     @inlinable
-    public consuming func build() -> Graph.Sequential<Tag, Payload> {
-        build(using: .list)
+    public consuming func build() throws(Error) -> Graph.Sequential<Tag, Payload> {
+        try build(using: .list)
     }
 }
 
@@ -88,8 +97,9 @@ extension Graph.Sequential.Builder {
     }
 
     @inlinable
-    public mutating func fill(_ node: Graph.Node<Tag>, with payload: Payload) {
-        storage[node.retag(Payload.self)] = payload
+    public mutating func fill(_ node: Graph.Node<Tag>, with payload: Payload) throws(Error) {
+        guard node < count else { throw .absent(node) }
+        self[unchecked: node] = payload
     }
 }
 

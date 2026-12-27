@@ -10,7 +10,7 @@
         @Suite
         struct Dead {
             @Test
-            func `Dead nodes in disconnected graph`() {
+            func `Dead nodes in disconnected graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -18,7 +18,7 @@
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let dead = graph.analyze.dead(from: [a])
 
@@ -35,14 +35,14 @@
             }
 
             @Test
-            func `Dead nodes from all roots is empty`() {
+            func `Dead nodes from all roots is empty`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let dead = graph.analyze.dead(from: [a])
 
@@ -51,14 +51,14 @@
             }
 
             @Test
-            func `Dead nodes from empty roots`() {
+            func `Dead nodes from empty roots`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let dead = graph.analyze.dead(from: [] as [Graph.Node<Fixture>])
 
@@ -73,8 +73,8 @@
             }
 
             @Test
-            func `Dead nodes in empty graph`() {
-                let graph = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder().build()
+            func `Dead nodes in empty graph`() throws {
+                let graph = try Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder().build()
 
                 let dead = graph.analyze.dead(from: [] as [Graph.Node<Fixture>])
 
@@ -83,7 +83,7 @@
             }
 
             @Test
-            func `Dead nodes from multiple roots`() {
+            func `Dead nodes from multiple roots`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let e = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -92,7 +92,7 @@
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let dead = graph.analyze.dead(from: [a, c])
 
@@ -116,7 +116,7 @@
         @Suite
         struct Closure {
             @Test
-            func `Transitive closure on diamond DAG has correct edge count`() {
+            func `Transitive closure on diamond DAG has correct edge count`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -124,28 +124,28 @@
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [d]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b, c]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let closure = graph.analyze.closure()
 
                 var totalEdges = 0
                 for node in closure.nodes {
-                    totalEdges += closure[node].adjacent.count
+                    totalEdges += closure[unchecked: node].adjacent.count
                 }
 
                 #expect(totalEdges == 5)
 
-                #expect(closure[a].adjacent.contains(b))
-                #expect(closure[a].adjacent.contains(c))
-                #expect(closure[a].adjacent.contains(d))
+                #expect(closure[unchecked: a].adjacent.contains(b))
+                #expect(closure[unchecked: a].adjacent.contains(c))
+                #expect(closure[unchecked: a].adjacent.contains(d))
 
-                #expect(closure[b].adjacent.contains(d))
-                #expect(closure[c].adjacent.contains(d))
+                #expect(closure[unchecked: b].adjacent.contains(d))
+                #expect(closure[unchecked: c].adjacent.contains(d))
 
-                #expect(closure[d].adjacent.isEmpty)
+                #expect(closure[unchecked: d].adjacent.isEmpty)
             }
 
             @Test
-            func `Transitive closure on linear graph`() {
+            func `Transitive closure on linear graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -153,84 +153,84 @@
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let closure = graph.analyze.closure()
 
                 var totalEdges = 0
                 for node in closure.nodes {
-                    totalEdges += closure[node].adjacent.count
+                    totalEdges += closure[unchecked: node].adjacent.count
                 }
 
                 #expect(totalEdges == 6)
 
-                #expect(closure[a].adjacent.count == 3)
+                #expect(closure[unchecked: a].adjacent.count == 3)
 
-                #expect(closure[b].adjacent.count == 2)
+                #expect(closure[unchecked: b].adjacent.count == 2)
 
-                #expect(closure[c].adjacent.count == 1)
+                #expect(closure[unchecked: c].adjacent.count == 1)
             }
 
             @Test
-            func `Transitive closure on cycle includes self-loops`() {
+            func `Transitive closure on cycle includes self-loops`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.placeholder()
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [a]))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
-                builder[a] = Graph.Adjacency.List(adjacent: [b])
+                builder[unchecked: a] = Graph.Adjacency.List(adjacent: [b])
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let closure = graph.analyze.closure()
 
                 var totalEdges = 0
                 for node in closure.nodes {
-                    totalEdges += closure[node].adjacent.count
+                    totalEdges += closure[unchecked: node].adjacent.count
                 }
 
                 #expect(totalEdges == 9)
 
-                #expect(closure[a].adjacent.count == 3)
-                #expect(closure[b].adjacent.count == 3)
-                #expect(closure[c].adjacent.count == 3)
+                #expect(closure[unchecked: a].adjacent.count == 3)
+                #expect(closure[unchecked: b].adjacent.count == 3)
+                #expect(closure[unchecked: c].adjacent.count == 3)
             }
 
             @Test
-            func `Transitive closure on empty graph`() {
-                let graph = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder().build()
+            func `Transitive closure on empty graph`() throws {
+                let graph = try Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder().build()
                 let closure = graph.analyze.closure()
 
                 #expect(closure.isEmpty)
             }
 
             @Test
-            func `Transitive closure preserves node count`() {
+            func `Transitive closure preserves node count`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let closure = graph.analyze.closure()
 
                 #expect(closure.count == graph.count)
             }
 
             @Test
-            func `Transitive closure on disconnected graph`() {
+            func `Transitive closure on disconnected graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let closure = graph.analyze.closure()
 
-                #expect(closure[a].adjacent.count == 1)
-                #expect(closure[a].adjacent.contains(b))
-                #expect(closure[b].adjacent.isEmpty)
-                #expect(closure[c].adjacent.isEmpty)
+                #expect(closure[unchecked: a].adjacent.count == 1)
+                #expect(closure[unchecked: a].adjacent.contains(b))
+                #expect(closure[unchecked: b].adjacent.isEmpty)
+                #expect(closure[unchecked: c].adjacent.isEmpty)
             }
         }
     }

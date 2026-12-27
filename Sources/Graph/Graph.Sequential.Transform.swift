@@ -1,15 +1,10 @@
 #if Algorithms
     public import Array
-    internal import Vector
     public import Buffer
     public import Buffer_Linear
-    public import Collection
-    public import Fixed
     public import Hash_Table_Indexed
     public import Hash_Table
     public import Memory
-    public import Buffer_Sharing
-    internal import Set
     public import Set_Ordered
     public import Storage
     public import Tagged
@@ -39,7 +34,7 @@
         ) -> Graph.Sequential<Tag, NewPayload> {
             var builder = Graph.Sequential<Tag, NewPayload>.Builder(capacity: graph.count)
             for node in graph.nodes {
-                _ = builder.allocate(transform(graph[node]))
+                _ = builder.allocate(transform(graph[unchecked: node]))
             }
             return builder.build()
         }
@@ -59,26 +54,19 @@
 
             sortedNodes.sort(by: <)
 
-            for node in sortedNodes {
-                guard node < count else { return nil }
-            }
+            guard sortedNodes.allSatisfy({ $0 < count }) else { return nil }
 
-            var oldToNew = graph.column(repeating: -1)
+            var positions = Graph.Table<Tag, Graph.Node<Tag>?>(repeating: nil, count: count)
             for (newIndex, node) in sortedNodes.enumerated() {
-                _ = oldToNew.replace(at: node.retag(Int.self), with: newIndex)
+                positions.update(node) { $0 = Graph.Node<Tag>(_unchecked: Ordinal(UInt(newIndex))) }
             }
 
             var builder = Graph.Sequential<Tag, Payload>.Builder(capacity: count)
 
             for node in sortedNodes {
-                let oldPayload = graph.storage[node]
-
-                let remappedPayload = remap.map(oldPayload) { oldNode -> Graph.Node<Tag>? in
-                    let newIndex = oldToNew[oldNode.retag(Int.self)]
-                    return newIndex >= 0 ? Graph.Node<Tag>(_unchecked: Ordinal(UInt(newIndex))) : nil
+                if let payload = graph[node] {
+                    _ = builder.allocate(remap.map(payload) { positions[$0].flatMap { $0 } })
                 }
-
-                _ = builder.allocate(remappedPayload)
             }
 
             return builder.build()

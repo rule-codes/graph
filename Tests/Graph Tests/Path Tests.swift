@@ -11,14 +11,14 @@
         @Suite
         struct Exists {
             @Test
-            func `Path exists in connected graph`() {
+            func `Path exists in connected graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 #expect(graph.path.exists(from: a, to: c))
                 #expect(graph.path.exists(from: a, to: b))
@@ -26,37 +26,37 @@
             }
 
             @Test
-            func `Path does not exist in disconnected graph`() {
+            func `Path does not exist in disconnected graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 #expect(!graph.path.exists(from: a, to: c))
                 #expect(!graph.path.exists(from: b, to: c))
             }
 
             @Test
-            func `Path to self exists`() {
+            func `Path to self exists`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 #expect(graph.path.exists(from: a, to: a))
             }
 
             @Test
-            func `Path with invalid nodes returns false`() {
+            func `Path with invalid nodes returns false`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let invalid = Graph.Node<Fixture>(_unchecked: Ordinal(999))
 
                 #expect(!graph.path.exists(from: invalid, to: a))
@@ -69,14 +69,14 @@
         @Suite
         struct Shortest {
             @Test
-            func `Shortest path in linear graph`() {
+            func `Shortest path in linear graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let path = graph.path.shortest(from: a, to: c)
                 #expect(path != nil)
@@ -86,7 +86,7 @@
             }
 
             @Test
-            func `Shortest path in diamond graph`() {
+            func `Shortest path in diamond graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -94,7 +94,7 @@
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [d]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b, c]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let path = graph.path.shortest(from: a, to: d)
                 #expect(path != nil)
@@ -104,12 +104,12 @@
             }
 
             @Test
-            func `Shortest path to self`() {
+            func `Shortest path to self`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let path = graph.path.shortest(from: a, to: a)
                 #expect(path != nil)
@@ -118,29 +118,29 @@
             }
 
             @Test
-            func `Shortest path unreachable returns nil`() {
+            func `Shortest path unreachable returns nil`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let path = graph.path.shortest(from: a, to: b)
                 #expect(path == nil)
             }
 
             @Test
-            func `Shortest path on cycle terminates`() {
+            func `Shortest path on cycle terminates`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [a]))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
-                builder[a] = Graph.Adjacency.List(adjacent: [b, d])
+                builder[unchecked: a] = Graph.Adjacency.List(adjacent: [b, d])
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let path = graph.path.shortest(from: a, to: d)
                 #expect(path != nil)
@@ -161,7 +161,7 @@
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [d]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b, c]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let result = try graph.path.weighted(from: a, to: d) { payload, _ in
 
@@ -186,7 +186,7 @@
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let weightedResult = try graph.path.weighted(from: a, to: c) { _, _ in 1 }
                 let shortestPath = graph.path.shortest(from: a, to: c)
@@ -204,7 +204,7 @@
 
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let result = try graph.path.weighted(from: a, to: a) { _, _ in 1 }
                 #expect(result != nil)
@@ -219,7 +219,7 @@
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let result = try graph.path.weighted(from: a, to: b) { _, _ in 1 }
                 #expect(result == nil)
@@ -234,7 +234,7 @@
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b, d]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let result = try graph.path.weighted(from: a, to: c) { _, edge in
                     if edge.target == b { return 1 }

@@ -25,4 +25,17 @@
             }
         }
     }
+
+    extension Graph.Traversal.First.Slot {
+
+        @usableFromInline
+        func store(_ element: Element) {
+            if isInitialized {
+                unsafe pointer.pointee = element
+            } else {
+                unsafe pointer.initialize(to: element)
+                isInitialized = true
+            }
+        }
+    }
 #endif

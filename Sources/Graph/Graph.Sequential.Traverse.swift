@@ -1,7 +1,5 @@
 #if Algorithms
     public import Array
-    internal import Buffer_Linear
-    internal import Vector
 
     extension Graph.Sequential {
 
@@ -29,7 +27,7 @@
             from roots: some Swift::Sequence<Graph.Node<Tag>>,
             using extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
         ) -> Graph.Traversal.Topological<Tag, Payload, Adjacent> {
-            Graph.Traversal.Topological(storage: graph.storage, roots: roots, extract: extract)
+            Graph.Traversal.Topological(graph: graph, roots: roots, extract: extract)
         }
 
         @inlinable

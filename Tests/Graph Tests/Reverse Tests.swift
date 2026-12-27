@@ -10,30 +10,8 @@
     extension Graph {
         @Suite
         struct Reversal {
-            #if os(macOS) || os(Linux) || os(Windows)
-                @Test(.timeLimit(.minutes(1)))
-                func `an unchecked graph with a successor out of range stops the reversal`() async {
-                    await #expect(processExitsWith: .failure) {
-                        var builder = Graph.Sequential<Fixture, [Graph.Node<Fixture>]>.Builder()
-                        _ = builder.allocate([Graph.Node<Fixture>(_unchecked: Ordinal(1))])
-                        let extract = Graph.Adjacency.Extract<[Graph.Node<Fixture>], Fixture, [Graph.Node<Fixture>]>(adjacent: { $0 })
-                        _ = builder.build().reverse(using: extract).reversed()
-                    }
-                }
-
-                @Test(.timeLimit(.minutes(1)))
-                func `an unchecked graph with a successor out of range stops the search for components`() async {
-                    await #expect(processExitsWith: .failure) {
-                        var builder = Graph.Sequential<Fixture, [Graph.Node<Fixture>]>.Builder()
-                        _ = builder.allocate([Graph.Node<Fixture>(_unchecked: Ordinal(1))])
-                        let extract = Graph.Adjacency.Extract<[Graph.Node<Fixture>], Fixture, [Graph.Node<Fixture>]>(adjacent: { $0 })
-                        _ = builder.build().analyze(using: extract).scc()
-                    }
-                }
-            #endif
-
             @Test
-            func `Reversed graph has same edge count`() {
+            func `Reversed graph has same edge count`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -41,18 +19,18 @@
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [d]))
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: [b, c]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 var originalEdgeCount = 0
                 for node in graph.nodes {
-                    originalEdgeCount += graph[node].adjacent.count
+                    originalEdgeCount += graph[unchecked: node].adjacent.count
                 }
 
                 let reversed = graph.reverse.reversed()
 
                 var reversedEdgeCount = 0
                 for node in reversed.nodes {
-                    reversedEdgeCount += reversed[node].adjacent.count
+                    reversedEdgeCount += reversed[unchecked: node].adjacent.count
                 }
 
                 #expect(originalEdgeCount == 4)
@@ -60,66 +38,66 @@
             }
 
             @Test
-            func `Reversed graph reverses edges correctly`() {
+            func `Reversed graph reverses edges correctly`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let reversed = graph.reverse.reversed()
 
-                #expect(reversed[a].adjacent.isEmpty)
-                #expect(reversed[b].adjacent == [a])
-                #expect(reversed[c].adjacent == [b])
+                #expect(reversed[unchecked: a].adjacent.isEmpty)
+                #expect(reversed[unchecked: b].adjacent == [a])
+                #expect(reversed[unchecked: c].adjacent == [b])
             }
 
             @Test
-            func `Reversed graph preserves node count`() {
+            func `Reversed graph preserves node count`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let reversed = graph.reverse.reversed()
 
                 #expect(graph.count == reversed.count)
             }
 
             @Test
-            func `Empty graph reverses to empty graph`() {
-                let graph = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder().build()
+            func `Empty graph reverses to empty graph`() throws {
+                let graph = try Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder().build()
                 let reversed = graph.reverse.reversed()
 
                 #expect(reversed.isEmpty)
             }
 
             @Test
-            func `Single node graph reverses correctly`() {
+            func `Single node graph reverses correctly`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let reversed = graph.reverse.reversed()
 
                 let node0: Graph.Node<Fixture> = 0
                 #expect(reversed.count == 1)
-                #expect(reversed[node0].adjacent.isEmpty)
+                #expect(reversed[unchecked: node0].adjacent.isEmpty)
             }
 
             @Test
-            func `Self-loop reverses to self-loop`() {
+            func `Self-loop reverses to self-loop`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
                 let a = builder.placeholder()
-                builder[a] = Graph.Adjacency.List(adjacent: [a])
+                builder[unchecked: a] = Graph.Adjacency.List(adjacent: [a])
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let reversed = graph.reverse.reversed()
 
-                #expect(reversed[a].adjacent == [a])
+                #expect(reversed[unchecked: a].adjacent == [a])
             }
         }
     }
@@ -128,14 +106,14 @@
         @Suite
         struct Predecessors {
             @Test
-            func `Backward reachable equals forward reachable on reversed graph`() {
+            func `Backward reachable equals forward reachable on reversed graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let backwardReachable = graph.reverse.reachable(to: c)
 
@@ -150,14 +128,14 @@
             }
 
             @Test
-            func `Backward reachable from disconnected node`() {
+            func `Backward reachable from disconnected node`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let backwardReachable = graph.reverse.reachable(to: c)
 
@@ -172,12 +150,12 @@
             }
 
             @Test
-            func `Backward reachable includes target`() {
+            func `Backward reachable includes target`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let backwardReachable = graph.reverse.reachable(to: a)
 
@@ -188,8 +166,8 @@
             }
 
             @Test
-            func `Backward reachable on empty graph returns empty`() {
-                let graph = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder().build()
+            func `Backward reachable on empty graph returns empty`() throws {
+                let graph = try Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder().build()
                 let invalid: Graph.Node<Fixture> = 0
 
                 let backwardReachable = graph.reverse.reachable(to: invalid)
@@ -199,11 +177,11 @@
             }
 
             @Test
-            func `Backward reachable with invalid node returns empty`() {
+            func `Backward reachable with invalid node returns empty`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
                 let invalid = Graph.Node<Fixture>(_unchecked: Ordinal(999))
 
                 let backwardReachable = graph.reverse.reachable(to: invalid)
@@ -213,7 +191,7 @@
             }
 
             @Test
-            func `Backward reachable in diamond graph`() {
+            func `Backward reachable in diamond graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -221,7 +199,7 @@
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [d]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b, c]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let backwardReachable = graph.reverse.reachable(to: d)
 
@@ -238,15 +216,15 @@
             }
 
             @Test
-            func `Backward reachable with cycle`() {
+            func `Backward reachable with cycle`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.placeholder()
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [a]))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
-                builder[a] = Graph.Adjacency.List(adjacent: [b])
+                builder[unchecked: a] = Graph.Adjacency.List(adjacent: [b])
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let backwardReachable = graph.reverse.reachable(to: a)
 

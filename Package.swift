@@ -46,10 +46,6 @@ let package = Package(
             branch: "main"
         ),
         .package(
-            url: "https://github.com/rule-codes/fixed",
-            branch: "main"
-        ),
-        .package(
             url: "https://github.com/rule-codes/hash-table",
             branch: "main"
         ),
@@ -58,47 +54,34 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/bit", branch: "main", traits: [.defaults, "Vector"]),
-        .package(
-            url: "https://github.com/rule-codes/iterator",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/vector",
-            branch: "main"
-        ),
         .package(url: "https://github.com/rule-codes/collection", branch: "main", traits: ["TaggedCollection"]),
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Ring", "Sharing"]),
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
-        .package(url: "https://github.com/rule-codes/store", branch: "main"),
     ],
     targets: [
         .target(
             name: "Graph",
             dependencies: [
                 .product(name: "Tagged", package: "tagged"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Stack", package: "stack", condition: .when(traits: ["Algorithms"])),
-                .product(name: "Set", package: "set"),
                 .product(name: "Set Ordered", package: "set"),
                 .product(name: "Heap", package: "heap", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Index", package: "index"),
                 .product(name: "Array", package: "array"),
                 .product(name: "Hash Table", package: "hash-table", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Memory", package: "memory"),
-                .product(name: "Fixed", package: "fixed", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Hash Table Indexed", package: "hash-table", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Buffer Ring", package: "buffer"),
                 .product(name: "Queue", package: "queue", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Bit Vector", package: "bit", condition: .when(traits: ["Algorithms"])),
-                .product(name: "Iterator", package: "iterator", condition: .when(traits: ["Algorithms"])),
-                .product(name: "Vector", package: "vector"),
                 .product(name: "Collection", package: "collection"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Storage", package: "storage"),
-                .product(name: "Store", package: "store"),
             ]
         ),
         .testTarget(

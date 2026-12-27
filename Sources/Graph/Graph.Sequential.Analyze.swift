@@ -1,20 +1,13 @@
 #if Algorithms
     public import Array
     public import Tagged
-    public import Bit_Vector
     public import Buffer
     public import Buffer_Linear
-    public import Collection
-    public import Fixed
     public import Memory
     public import Ordinal
-    public import Buffer_Sharing
-    public import Stack
     public import Storage
-    import Vector
     public import Hash_Table_Indexed
     public import Hash_Table
-    internal import Set
     public import Set_Ordered
 
     extension Graph.Sequential {
@@ -56,50 +49,18 @@
 
         @inlinable
         public func closure() -> Graph.Sequential<Tag, Graph.Adjacency.List<Tag>> {
-            let count = graph.count
-            guard count > .zero else {
-                let builder = Graph.Sequential<Tag, Graph.Adjacency.List<Tag>>.Builder()
-                return builder.build()
-            }
+            var builder = Graph.Sequential<Tag, Graph.Adjacency.List<Tag>>.Builder(capacity: graph.count)
+            graph.each { _, payload in
+                var search = Graph.Search(graph: graph, extract: extract)
+                search.push(extract.adjacent(payload))
 
-            var closureAdjacent = graph.column(repeating: [Graph.Node<Tag>]())
-
-            for source in graph.nodes {
-                let visited = Bit.Vector(capacity: count.retag(Bit.self))
-                var stack = Stack<Graph.Node<Tag>>()
-
-                let sourcePayload = graph.storage[source]
-                for adjacent in extract.adjacent(sourcePayload) {
-                    stack.push(adjacent)
+                var adjacent: [Graph.Node<Tag>] = []
+                while let (node, _) = search.next() {
+                    adjacent.append(node)
                 }
-
-                while let node = stack.pop() {
-                    let idx = node.retag(Bit.self)
-                    guard !visited[idx] else { continue }
-                    visited[idx] = true
-
-                    _ = closureAdjacent.modify(at: source.retag([Graph.Node<Tag>].self)) { $0.append(node) }
-
-                    let payload = graph.storage[node]
-                    for adjacent in extract.adjacent(payload) {
-                        let adjIdx = adjacent.retag(Bit.self)
-                        if !visited[adjIdx] {
-                            stack.push(adjacent)
-                        }
-                    }
-                }
+                _ = builder.allocate(Graph.Adjacency.List(adjacent: adjacent))
             }
-
-            var builder = Graph.Sequential<Tag, Graph.Adjacency.List<Tag>>.Builder(capacity: count)
-            for source in graph.nodes {
-                _ = builder.allocate(
-                    Graph.Adjacency.List(
-                        adjacent: closureAdjacent[source.retag([Graph.Node<Tag>].self)]
-                    )
-                )
-            }
-
-            return builder.build()
+            return builder.sealed()
         }
     }
 
@@ -127,42 +88,14 @@
         public func dead(
             from roots: some Swift::Sequence<Graph.Node<Tag>>
         ) -> __SetOrdered<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Linear>> {
-            let count = graph.count
+            var search = Graph.Search(graph: graph, extract: extract)
+            search.push(roots)
+            while search.next() != nil {}
+
             var result = __SetOrdered<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Linear>>()
-
-            guard count > .zero else { return result }
-
-            let visited = Bit.Vector(capacity: count.retag(Bit.self))
-            var stack = Stack<Graph.Node<Tag>>()
-
-            for root in roots {
-                let idx = root.retag(Bit.self)
-                if root < count && !visited[idx] {
-                    stack.push(root)
-                }
+            for node in graph.nodes where search.visited[node] == false {
+                result.insert(node)
             }
-
-            while let node = stack.pop() {
-                let idx = node.retag(Bit.self)
-                guard !visited[idx] else { continue }
-                visited[idx] = true
-
-                let payload = graph.storage[node]
-                for adjacent in extract.adjacent(payload) {
-                    let adjIdx = adjacent.retag(Bit.self)
-                    if !visited[adjIdx] {
-                        stack.push(adjacent)
-                    }
-                }
-            }
-
-            for node in graph.nodes {
-                let idx = node.retag(Bit.self)
-                if !visited[idx] {
-                    result.insert(node)
-                }
-            }
-
             return result
         }
     }
@@ -173,38 +106,14 @@
         public func reachable(
             from roots: some Swift::Sequence<Graph.Node<Tag>>
         ) -> __SetOrdered<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Linear>> {
-            let count = graph.count
-
             var result = __SetOrdered<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Linear>>(
-                minimumCapacity: count.retag(Graph.Node<Tag>.self)
+                minimumCapacity: graph.count.retag(Graph.Node<Tag>.self)
             )
-            guard count > .zero else { return result }
-
-            let visited = Bit.Vector(capacity: count.retag(Bit.self))
-            var stack = Stack<Graph.Node<Tag>>()
-
-            for root in roots {
-                let idx = root.retag(Bit.self)
-                if root < count && !visited[idx] {
-                    stack.push(root)
-                }
-            }
-
-            while let node = stack.pop() {
-                let idx = node.retag(Bit.self)
-                guard !visited[idx] else { continue }
-                visited[idx] = true
+            var search = Graph.Search(graph: graph, extract: extract)
+            search.push(roots)
+            while let (node, _) = search.next() {
                 result.insert(node)
-
-                let payload = graph.storage[node]
-                for adjacent in extract.adjacent(payload) {
-                    let adjIdx = adjacent.retag(Bit.self)
-                    if !visited[adjIdx] {
-                        stack.push(adjacent)
-                    }
-                }
             }
-
             return result
         }
 
@@ -220,90 +129,39 @@
 
         @inlinable
         public func scc(from roots: some Swift::Sequence<Graph.Node<Tag>>) -> [[Graph.Node<Tag>]] {
-            let count = graph.count
-            guard count > .zero else { return [] }
+            var components = Graph.Components<Tag>(count: graph.count)
+            var frames: [Graph.Components<Tag>.Frame<Adjacent.Iterator>] = []
 
-            var nodeIndex = graph.column(repeating: -1)
-            var lowLink = graph.column(repeating: 0)
-            let onStack = Bit.Vector(capacity: count.retag(Bit.self))
-
-            var index = 0
-            var sccStack = Stack<Graph.Node<Tag>>()
-            var components = [[Graph.Node<Tag>]]()
-
-            var callStack: [(node: Graph.Node<Tag>, adjacents: [Graph.Node<Tag>], adjIndex: Int, phase: Bool)] = []
-
-            for root in roots {
-                guard root < count else { continue }
-                if nodeIndex[root.retag(Int.self)] != -1 { continue }
-
-                let rootPayload = graph.storage[root]
-                let rootAdjacents = Swift::Array(extract.adjacent(rootPayload))
-                callStack.append((root, rootAdjacents, 0, true))
-
-                while !callStack.isEmpty {
-                    let frameIndex = callStack.endIndex - 1
-                    var frame = callStack[frameIndex]
-                    let node = frame.node
-
-                    if frame.phase {
-
-                        _ = nodeIndex.replace(at: node.retag(Int.self), with: index)
-                        _ = lowLink.replace(at: node.retag(Int.self), with: index)
-                        index += 1
-                        sccStack.push(frame.node)
-                        onStack[frame.node.retag(Bit.self)] = true
-
-                        callStack[frameIndex].phase = false
-                        frame.phase = false
-                    }
-
-                    var pushedChild = false
-                    while frame.adjIndex < frame.adjacents.count {
-                        let adjacent = frame.adjacents[frame.adjIndex]
-                        callStack[frameIndex].adjIndex += 1
-                        frame.adjIndex += 1
-
-                        let reached = nodeIndex[adjacent.retag(Int.self)]
-                        if reached == -1 {
-
-                            let adjPayload = graph.storage[adjacent]
-                            let adjAdjacents = Swift::Array(extract.adjacent(adjPayload))
-                            callStack.append((adjacent, adjAdjacents, 0, true))
-                            pushedChild = true
-                            break
-                        } else if onStack[adjacent.retag(Bit.self)] {
-
-                            _ = lowLink.modify(at: node.retag(Int.self)) { $0 = min($0, reached) }
+            for root in roots where components.order[root] == 0 {
+                if let payload = graph[root] {
+                    let successors = extract.adjacent(payload).makeIterator()
+                    frames.append(.init(node: root, order: components.open(root), successors: successors))
+                }
+                while var frame = frames.popLast() {
+                    var child: Graph.Components<Tag>.Frame<Adjacent.Iterator>?
+                    while child == nil, let node = frame.successors.next() {
+                        guard let order = components.order[node] else { continue }
+                        if order > 0 {
+                            frame.low = min(frame.low, order)
+                        } else if let payload = graph[node] {
+                            let successors = extract.adjacent(payload).makeIterator()
+                            child = .init(node: node, order: components.open(node), successors: successors)
                         }
-
                     }
 
-                    if pushedChild {
+                    if let child {
+                        frames.append(frame)
+                        frames.append(child)
                         continue
                     }
-
-                    callStack.removeLast()
-
-                    if lowLink[node.retag(Int.self)] == nodeIndex[node.retag(Int.self)] {
-
-                        var component = [Graph.Node<Tag>]()
-                        repeat {
-                            guard let w = sccStack.pop() else { break }
-                            onStack[w.retag(Bit.self)] = false
-                            component.append(w)
-                        } while component.last != frame.node
-                        components.append(component)
-                    }
-
-                    if let parent = callStack.last?.node {
-                        let low = lowLink[node.retag(Int.self)]
-                        _ = lowLink.modify(at: parent.retag(Int.self)) { $0 = min($0, low) }
+                    if frame.low == frame.order { components.close(frame.node) }
+                    if var parent = frames.popLast() {
+                        parent.low = min(parent.low, frame.low)
+                        frames.append(parent)
                     }
                 }
             }
-
-            return components
+            return components.closed
         }
 
         @inlinable
@@ -323,11 +181,11 @@
         public func forest<Weight: Swift::Comparable & AdditiveArithmetic>(
             weight: (Payload, Graph.Edge<Tag>) -> Weight
         ) -> Graph.Forest<Tag, Weight> {
+            let count = graph.count
             var candidates: [(edge: Graph.Edge<Tag>, weight: Weight)] = []
-            candidates.reserveCapacity(Int(bitPattern: graph.count))
-            for source in graph.nodes {
-                let payload = graph.storage[source]
-                for (position, target) in extract.adjacent(payload).enumerated() {
+            candidates.reserveCapacity(Int(clamping: count))
+            graph.each { source, payload in
+                for (position, target) in extract.adjacent(payload).enumerated() where target < count {
                     let edge = Graph.Edge(source: source, target: target, position: Ordinal(UInt(position)))
                     candidates.append((edge, weight(payload, edge)))
                 }
@@ -340,7 +198,7 @@
 
             var partition = Graph.Partition(nodes: graph.nodes)
             var edges: [Graph.Edge<Tag>] = []
-            edges.reserveCapacity(Int(bitPattern: graph.count))
+            edges.reserveCapacity(Int(clamping: count))
             var total = Weight.zero
             for candidate in candidates where partition.merge(candidate.edge.source, candidate.edge.target) {
                 edges.append(candidate.edge)

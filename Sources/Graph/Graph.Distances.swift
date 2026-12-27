@@ -10,16 +10,16 @@
             public let source: Graph.Node<Tag>
 
             @usableFromInline
-            var weights: [Weight?]
+            var weights: Graph.Table<Tag, Weight?>
 
             @usableFromInline
-            var predecessors: [Graph.Edge<Tag>?]
+            var predecessors: Graph.Table<Tag, Graph.Edge<Tag>?>
 
             @inlinable
-            init(source: Graph.Node<Tag>, count: Int) {
+            init(source: Graph.Node<Tag>, count: Graph.Node<Tag>.Count) {
                 self.source = source
-                self.weights = Swift::Array(repeating: nil, count: count)
-                self.predecessors = Swift::Array(repeating: nil, count: count)
+                self.weights = Graph.Table(repeating: nil, count: count)
+                self.predecessors = Graph.Table(repeating: nil, count: count)
             }
         }
     }
@@ -28,14 +28,12 @@
 
         @inlinable
         public subscript(node: Graph.Node<Tag>) -> Weight? {
-            guard Int(bitPattern: node) < weights.count else { return nil }
-            return weights[unchecked: node]
+            weights[node].flatMap { $0 }
         }
 
         @inlinable
         public func predecessor(of node: Graph.Node<Tag>) -> Graph.Edge<Tag>? {
-            guard Int(bitPattern: node) < predecessors.count else { return nil }
-            return predecessors[unchecked: node]
+            predecessors[node].flatMap { $0 }
         }
 
         @inlinable
@@ -43,7 +41,7 @@
             guard self[target] != nil else { return nil }
             var path = [target]
             var node = target
-            while let edge = predecessors[unchecked: node] {
+            while let edge = predecessor(of: node) {
                 node = edge.source
                 path.append(node)
             }

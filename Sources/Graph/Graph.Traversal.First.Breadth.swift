@@ -1,17 +1,11 @@
 #if Algorithms
     public import Array
-    public import Bit_Vector
     public import Buffer
-    public import Buffer_Linear
     public import Buffer_Ring
-    public import Collection
-    internal import Iterator
     public import Memory
-    public import Buffer_Sharing
     public import Queue
     public import Storage
     public import Tagged
-    import Vector
 
     extension Graph.Traversal.First {
 
@@ -24,7 +18,7 @@
         >: ~Copyable, Iterator.Chunk.`Protocol` {
 
             @usableFromInline
-            let storage: Tagged<Tag, Array<Payload>.Shared>
+            let graph: Graph.Sequential<Tag, Payload>
 
             @usableFromInline
             let extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
@@ -33,29 +27,25 @@
             var queue: __Queue<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Ring>
 
             @usableFromInline
-            var visited: Bit.Vector
+            let visited: Graph.Marks<Tag>
 
             @usableFromInline
             let _elementBox: Graph.Traversal.First.Slot<Element>
 
-            @usableFromInline
+            @inlinable
             init(
-                storage: Tagged<Tag, Array<Payload>.Shared>,
+                graph: Graph.Sequential<Tag, Payload>,
                 roots: some Swift::Sequence<Graph.Node<Tag>>,
                 extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
             ) {
-                self.storage = storage
+                self.graph = graph
                 self.extract = extract
                 self.queue = Queue()
-                self.visited = Bit.Vector(capacity: storage.count.retag(Bit.self))
+                self.visited = Graph.Marks(count: graph.count)
                 self._elementBox = Graph.Traversal.First.Slot()
 
-                for root in roots where root < storage.count {
-                    let idx = root.retag(Bit.self)
-                    if !visited[idx] {
-                        visited[idx] = true
-                        queue.enqueue(root)
-                    }
+                for root in roots where visited.insert(root) {
+                    queue.enqueue(root)
                 }
             }
         }
@@ -83,28 +73,17 @@
                 let span = unsafe Span(_unsafeStart: pointer, count: 0)
                 return unsafe _overrideLifetime(span, mutating: &self)
             }
-            if box.isInitialized {
-                unsafe pointer.pointee = value
-            } else {
-                unsafe pointer.initialize(to: value)
-                box.isInitialized = true
-            }
+            box.store(value)
             let span = unsafe Span(_unsafeStart: pointer, count: 1)
             return unsafe _overrideLifetime(span, mutating: &self)
         }
 
         @inlinable
         public mutating func next() -> Element? {
-            guard let node = queue.dequeue() else { return nil }
+            guard let node = queue.dequeue(), let payload = graph[node] else { return nil }
 
-            let payload = storage[node]
-
-            for adjacent in extract.adjacent(payload) {
-                let idx = adjacent.retag(Bit.self)
-                if !visited[idx] {
-                    visited[idx] = true
-                    queue.enqueue(adjacent)
-                }
+            for adjacent in extract.adjacent(payload) where visited.insert(adjacent) {
+                queue.enqueue(adjacent)
             }
 
             return (node, payload)

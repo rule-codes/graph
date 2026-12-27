@@ -1,19 +1,14 @@
 #if Algorithms
     public import Array
     public import Tagged
-    public import Bit_Vector
     public import Buffer
     public import Buffer_Linear
     public import Buffer_Ring
-    public import Collection
     public import Heap
     public import Memory
-    public import Buffer_Sharing
     public import Ordinal
     public import Queue
     public import Storage
-    import Vector
-    public import Fixed
 
     extension Graph.Sequential {
 
@@ -55,30 +50,17 @@
         @inlinable
         public func exists(from source: Graph.Node<Tag>, to target: Graph.Node<Tag>) -> Bool {
             let count = graph.count
-            guard count > .zero else { return false }
-
-            guard source < count else { return false }
             guard target < count else { return false }
-
             if source == target { return true }
 
-            let visited = Bit.Vector(capacity: count.retag(Bit.self))
+            let visited = Graph.Marks<Tag>(count: count)
             var queue = __Queue<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Ring>()
+            if visited.insert(source) { queue.enqueue(source) }
 
-            visited[source.retag(Bit.self)] = true
-            queue.enqueue(source)
-
-            while let node = queue.dequeue() {
-                let payload = graph.storage[node]
+            while let node = queue.dequeue(), let payload = graph[node] {
                 for adjacent in extract.adjacent(payload) {
-                    if adjacent == target {
-                        return true
-                    }
-                    let adjIdx = adjacent.retag(Bit.self)
-                    if !visited[adjIdx] {
-                        visited[adjIdx] = true
-                        queue.enqueue(adjacent)
-                    }
+                    if adjacent == target { return true }
+                    if visited.insert(adjacent) { queue.enqueue(adjacent) }
                 }
             }
 
@@ -94,61 +76,32 @@
             to target: Graph.Node<Tag>
         ) -> [Graph.Node<Tag>]? {
             let count = graph.count
-            guard count > .zero else { return nil }
-
-            guard source < count else { return nil }
             guard target < count else { return nil }
-
             if source == target { return [source] }
 
-            let visited = Bit.Vector(capacity: count.retag(Bit.self))
-            var predecessors = graph.column(repeating: Graph.Node<Tag>?.none)
+            let visited = Graph.Marks<Tag>(count: count)
+            var predecessors = Graph.Table<Tag, Graph.Node<Tag>?>(repeating: nil, count: count)
             var queue = __Queue<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Ring>()
+            if visited.insert(source) { queue.enqueue(source) }
 
-            visited[source.retag(Bit.self)] = true
-            queue.enqueue(source)
-
-            while let node = queue.dequeue() {
-                let payload = graph.storage[node]
-                for adjacent in extract.adjacent(payload) {
-                    let adjIdx = adjacent.retag(Bit.self)
-                    if !visited[adjIdx] {
-                        visited[adjIdx] = true
-                        _ = predecessors.replace(at: adjacent.retag((Graph.Node<Tag>?).self), with: node)
-                        queue.enqueue(adjacent)
-
-                        if adjacent == target {
-
-                            return reconstructPath(
-                                to: target,
-                                predecessors: predecessors,
-                                source: source
-                            )
+            while let node = queue.dequeue(), let payload = graph[node] {
+                for adjacent in extract.adjacent(payload) where visited.insert(adjacent) {
+                    predecessors.update(adjacent) { $0 = node }
+                    queue.enqueue(adjacent)
+                    if adjacent == target {
+                        var path = [target]
+                        var current = target
+                        while let previous = predecessors[current].flatMap({ $0 }) {
+                            path.append(previous)
+                            current = previous
                         }
+                        path.reverse()
+                        return path
                     }
                 }
             }
 
             return nil
-        }
-
-        @usableFromInline
-        func reconstructPath(
-            to target: Graph.Node<Tag>,
-            predecessors: borrowing __Fixed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>?>>.Linear.Bounded>,
-            source: Graph.Node<Tag>
-        ) -> [Graph.Node<Tag>] {
-            var path = [Graph.Node<Tag>]()
-            var current: Graph.Node<Tag>? = target
-
-            while let node = current {
-                path.append(node)
-                if node == source { break }
-                current = predecessors[node.retag((Graph.Node<Tag>?).self)]
-            }
-
-            path.reverse()
-            return path
         }
     }
 
@@ -159,26 +112,25 @@
             from source: Graph.Node<Tag>,
             weight: (Payload, Graph.Edge<Tag>) -> Weight
         ) throws(Graph.Edge<Tag>.Error) -> Graph.Distances<Tag, Weight> {
-            var distances = Graph.Distances<Tag, Weight>(source: source, count: Int(bitPattern: graph.count))
-            guard source < graph.count else { return distances }
+            let count = graph.count
+            var distances = Graph.Distances<Tag, Weight>(source: source, count: count)
 
             var heap = Heap<Graph.Distances<Tag, Weight>.Entry>()
-            distances.weights[Int(bitPattern: source)] = .zero
+            distances.weights.update(source) { $0 = .zero }
             heap.push(.init(node: source, distance: .zero))
 
             while let entry = heap.pop() {
-                guard distances.weights[unchecked: entry.node] == entry.distance else { continue }
+                guard distances[entry.node] == entry.distance, let payload = graph[entry.node] else { continue }
 
-                let payload = graph.storage[entry.node]
-                for (position, target) in extract.adjacent(payload).enumerated() {
+                for (position, target) in extract.adjacent(payload).enumerated() where target < count {
                     let edge = Graph.Edge(source: entry.node, target: target, position: Ordinal(UInt(position)))
                     let step = weight(payload, edge)
                     guard step >= .zero else { throw .negative(edge) }
 
                     let distance = entry.distance + step
-                    if let known = distances.weights[unchecked: target], known <= distance { continue }
-                    distances.weights[Int(bitPattern: target)] = distance
-                    distances.predecessors[Int(bitPattern: target)] = edge
+                    if let known = distances[target], known <= distance { continue }
+                    distances.weights.update(target) { $0 = distance }
+                    distances.predecessors.update(target) { $0 = edge }
                     heap.push(.init(node: target, distance: distance))
                 }
             }

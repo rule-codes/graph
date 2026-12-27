@@ -27,28 +27,28 @@
         @Suite
         struct Payloads {
             @Test
-            func `Payload mapping preserves node count`() {
+            func `Payload mapping preserves node count`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b, c]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let mapped = graph.transform.payloads { $0.adjacent.count }
 
                 #expect(mapped.count == graph.count)
                 #expect(mapped.count == 3)
-                #expect(mapped[a] == 2)
-                #expect(mapped[b] == 1)
-                #expect(mapped[c] == 0)
+                #expect(mapped[unchecked: a] == 2)
+                #expect(mapped[unchecked: b] == 1)
+                #expect(mapped[unchecked: c] == 0)
             }
 
             @Test
-            func `Payload mapping on empty graph`() {
+            func `Payload mapping on empty graph`() throws {
                 let builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let mapped = graph.transform.payloads { $0.adjacent.count }
 
@@ -57,20 +57,20 @@
             }
 
             @Test
-            func `Payload mapping changes payload type`() {
+            func `Payload mapping changes payload type`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [a]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let mapped: Graph.Sequential<Fixture, String> = graph.transform.payloads { payload in
                     "edges: \(payload.adjacent.count)"
                 }
 
-                #expect(mapped[a] == "edges: 0")
-                #expect(mapped[b] == "edges: 1")
+                #expect(mapped[unchecked: a] == "edges: 0")
+                #expect(mapped[unchecked: b] == "edges: 1")
             }
         }
     }
@@ -79,7 +79,7 @@
         @Suite
         struct Subgraph {
             @Test
-            func `Induced subgraph drops edges to excluded nodes`() {
+            func `Induced subgraph drops edges to excluded nodes`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -87,7 +87,7 @@
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: [d]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b, c]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let subgraph = graph.transform.subgraph(inducedBy: orderedSet(a, b))
 
@@ -95,7 +95,7 @@
                 #expect(subgraph!.count == 2)
 
                 for node in subgraph!.nodes {
-                    let payload = subgraph![node]
+                    let payload = subgraph![unchecked: node]
                     for adjacent in payload.adjacent {
                         #expect(adjacent < subgraph!.count)
                     }
@@ -103,7 +103,7 @@
             }
 
             @Test
-            func `Induced subgraph remaps to sequential IDs`() {
+            func `Induced subgraph remaps to sequential IDs`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let d = builder.allocate(Graph.Adjacency.List(adjacent: []))
@@ -111,7 +111,7 @@
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c, d]))
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let subgraph = graph.transform.subgraph(inducedBy: orderedSet(b, c, d))
 
@@ -119,7 +119,7 @@
                 #expect(subgraph!.count == 3)
 
                 for node in subgraph!.nodes {
-                    let payload = subgraph![node]
+                    let payload = subgraph![unchecked: node]
                     for adjacent in payload.adjacent {
                         #expect(adjacent < 3)
                     }
@@ -127,13 +127,13 @@
             }
 
             @Test
-            func `Induced subgraph returns nil for invalid nodes`() {
+            func `Induced subgraph returns nil for invalid nodes`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: [a]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let invalidNode = Graph.Node<Fixture>(_unchecked: Ordinal(999))
 
@@ -143,13 +143,13 @@
             }
 
             @Test
-            func `Induced subgraph on all nodes returns equivalent graph`() {
+            func `Induced subgraph on all nodes returns equivalent graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let subgraph = graph.transform.subgraph(inducedBy: orderedSet(a, b))
 
@@ -160,22 +160,22 @@
                 var subgraphEdges = 0
 
                 for node in graph.nodes {
-                    originalEdges += graph[node].adjacent.count
+                    originalEdges += graph[unchecked: node].adjacent.count
                 }
                 for node in subgraph!.nodes {
-                    subgraphEdges += subgraph![node].adjacent.count
+                    subgraphEdges += subgraph![unchecked: node].adjacent.count
                 }
 
                 #expect(subgraphEdges == originalEdges)
             }
 
             @Test
-            func `Induced subgraph on empty set returns empty graph`() {
+            func `Induced subgraph on empty set returns empty graph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: []))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let subgraph = graph.transform.subgraph(inducedBy: orderedSet())
 
@@ -185,14 +185,14 @@
             }
 
             @Test
-            func `Induced subgraph preserves edges within subgraph`() {
+            func `Induced subgraph preserves edges within subgraph`() throws {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()
 
                 let c = builder.allocate(Graph.Adjacency.List(adjacent: []))
                 let b = builder.allocate(Graph.Adjacency.List(adjacent: [c]))
                 let a = builder.allocate(Graph.Adjacency.List(adjacent: [b]))
 
-                let graph = builder.build()
+                let graph = try builder.build()
 
                 let subgraph = graph.transform.subgraph(inducedBy: orderedSet(a, b))
 
@@ -201,7 +201,7 @@
 
                 var totalEdges = 0
                 for node in subgraph!.nodes {
-                    totalEdges += subgraph![node].adjacent.count
+                    totalEdges += subgraph![unchecked: node].adjacent.count
                 }
 
                 #expect(totalEdges == 1)
@@ -244,10 +244,10 @@
 
                 let newB = Graph.Node<Fixture>(_unchecked: Ordinal(0))
                 let newA = Graph.Node<Fixture>(_unchecked: Ordinal(1))
-                #expect(subgraph![newB].name == "B")
-                #expect(subgraph![newB].successors.isEmpty)
-                #expect(subgraph![newA].name == "A")
-                #expect(subgraph![newA].successors == [newB])
+                #expect(subgraph![unchecked: newB].name == "B")
+                #expect(subgraph![unchecked: newB].successors.isEmpty)
+                #expect(subgraph![unchecked: newA].name == "A")
+                #expect(subgraph![unchecked: newA].successors == [newB])
             }
 
             @Test

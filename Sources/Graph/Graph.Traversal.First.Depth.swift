@@ -1,18 +1,6 @@
 #if Algorithms
     public import Array
-    public import Bit_Vector
-    internal import Buffer
-    public import Buffer_Linear
-    internal import Buffer_Ring
-    public import Collection
-    internal import Iterator
-    internal import Memory
-    public import Buffer_Sharing
-    public import Stack
-    internal import Storage
-    internal import Store
     public import Tagged
-    import Vector
 
     extension Graph.Traversal.First {
 
@@ -25,35 +13,20 @@
         >: ~Copyable, Iterator.Chunk.`Protocol` {
 
             @usableFromInline
-            let storage: Tagged<Tag, Array<Payload>.Shared>
-
-            @usableFromInline
-            let extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
-
-            @usableFromInline
-            var stack: Stack<Graph.Node<Tag>>
-
-            @usableFromInline
-            var visited: Bit.Vector
+            var search: Graph.Search<Tag, Payload, Adjacent>
 
             @usableFromInline
             let _elementBox: Graph.Traversal.First.Slot<Element>
 
-            @usableFromInline
+            @inlinable
             init(
-                storage: Tagged<Tag, Array<Payload>.Shared>,
+                graph: Graph.Sequential<Tag, Payload>,
                 roots: some Swift::Sequence<Graph.Node<Tag>>,
                 extract: Graph.Adjacency.Extract<Payload, Tag, Adjacent>
             ) {
-                self.storage = storage
-                self.extract = extract
-                self.stack = Stack()
-                self.visited = Bit.Vector(capacity: storage.count.retag(Bit.self))
+                self.search = Graph.Search(graph: graph, extract: extract)
                 self._elementBox = Graph.Traversal.First.Slot()
-
-                for root in roots where root < storage.count {
-                    stack.push(root)
-                }
+                self.search.push(roots)
             }
         }
     }
@@ -80,35 +53,14 @@
                 let span = unsafe Span(_unsafeStart: pointer, count: 0)
                 return unsafe _overrideLifetime(span, mutating: &self)
             }
-            if box.isInitialized {
-                unsafe pointer.pointee = value
-            } else {
-                unsafe pointer.initialize(to: value)
-                box.isInitialized = true
-            }
+            box.store(value)
             let span = unsafe Span(_unsafeStart: pointer, count: 1)
             return unsafe _overrideLifetime(span, mutating: &self)
         }
 
         @inlinable
         public mutating func next() -> Element? {
-            while let node = stack.pop() {
-                let idx = node.retag(Bit.self)
-                guard !visited[idx] else { continue }
-                visited[idx] = true
-
-                let payload = storage[node]
-
-                for adjacent in extract.adjacent(payload) {
-                    let adjIdx = adjacent.retag(Bit.self)
-                    if !visited[adjIdx] {
-                        stack.push(adjacent)
-                    }
-                }
-
-                return (node, payload)
-            }
-            return nil
+            search.next()
         }
     }
 #endif

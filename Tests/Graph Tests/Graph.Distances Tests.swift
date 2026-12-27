@@ -33,8 +33,8 @@
                     var total = Weight.zero
                     var current = node(target)
                     while let edge = distances.predecessor(of: current) {
-                        total += path.graph[edge.source].weights[unchecked: edge.position]
-                        #expect(path.graph[edge.source].targets[unchecked: edge.position] == current)
+                        total += path.graph[unchecked: edge.source].weights[unchecked: edge.position]
+                        #expect(path.graph[unchecked: edge.source].targets[unchecked: edge.position] == current)
                         current = edge.source
                     }
                     if let expected {
@@ -125,5 +125,40 @@
                 try path.weighted(from: node(0), to: node(1)) { $0.weights[unchecked: $1.position] }
             }
         }
+
+        @Test
+        func `Each edge is weighed once, nearest node first`() throws {
+            let drawn = graph(
+                count: 4,
+                arcs: [
+                    Arc(source: 0, target: 1, weight: 10), Arc(source: 0, target: 2, weight: 1),
+                    Arc(source: 2, target: 1, weight: 1), Arc(source: 1, target: 3, weight: 1),
+                ]
+            )
+            var weighed: [Graph.Node<Drawn>] = []
+            let distances = try drawn.path(using: .targets()).distances(from: node(0)) { payload, edge in
+                weighed.append(edge.source)
+                return payload.weights[unchecked: edge.position]
+            }
+            #expect(weighed == [node(0), node(0), node(2), node(1)])
+            #expect(distances[node(3)] == 3)
+        }
+
+        @Test
+        func `A distance at the largest weight is held`() throws {
+            let drawn = graph(count: 3, arcs: [Arc(source: 0, target: 1, weight: Int8(100)), Arc(source: 1, target: 2, weight: 27)])
+            let distances = try drawn.path(using: .targets()).distances(from: node(0)) { $0.weights[unchecked: $1.position] }
+            #expect(distances[node(2)] == 127)
+        }
+
+        #if os(macOS) || os(Linux) || os(Windows)
+            @Test(.timeLimit(.minutes(1)))
+            func `A distance past the largest weight stops`() async {
+                await #expect(processExitsWith: .failure) {
+                    let drawn = graph(count: 3, arcs: [Arc(source: 0, target: 1, weight: Int8(100)), Arc(source: 1, target: 2, weight: 28)])
+                    _ = try drawn.path(using: .targets()).distances(from: node(0)) { $0.weights[unchecked: $1.position] }
+                }
+            }
+        #endif
     }
 #endif

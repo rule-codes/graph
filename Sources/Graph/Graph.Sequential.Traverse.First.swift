@@ -1,8 +1,6 @@
 #if Algorithms
     public import Array
     public import Tagged
-    internal import Buffer_Linear
-    import Buffer_Sharing
 
     extension Graph.Sequential.Traverse {
 
@@ -37,7 +35,7 @@
         public func breadth(
             from roots: some Swift::Sequence<Graph.Node<Tag>>
         ) -> Graph.Traversal.First.Breadth<Tag, Payload, Adjacent> {
-            Graph.Traversal.First.Breadth(storage: graph.storage, roots: roots, extract: extract)
+            Graph.Traversal.First.Breadth(graph: graph, roots: roots, extract: extract)
         }
 
         @inlinable
@@ -54,7 +52,7 @@
         public func depth(
             from roots: some Swift::Sequence<Graph.Node<Tag>>
         ) -> Graph.Traversal.First.Depth<Tag, Payload, Adjacent> {
-            Graph.Traversal.First.Depth(storage: graph.storage, roots: roots, extract: extract)
+            Graph.Traversal.First.Depth(graph: graph, roots: roots, extract: extract)
         }
 
         @inlinable

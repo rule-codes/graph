@@ -126,7 +126,7 @@
                 var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
 
                 let a = builder.allocate(TestPayload(name: "A", successors: []))
-                builder[a] = TestPayload(name: "A", successors: [a])
+                builder[unchecked: a] = TestPayload(name: "A", successors: [a])
 
                 let graph = builder.build()
 
@@ -140,8 +140,8 @@
                 let a = builder.allocate(TestPayload(name: "A", successors: []))
                 let b = builder.allocate(TestPayload(name: "B", successors: []))
                 let c = builder.allocate(TestPayload(name: "C", successors: [a]))
-                builder[a] = TestPayload(name: "A", successors: [b])
-                builder[b] = TestPayload(name: "B", successors: [c])
+                builder[unchecked: a] = TestPayload(name: "A", successors: [b])
+                builder[unchecked: b] = TestPayload(name: "B", successors: [c])
 
                 let graph = builder.build()
 
@@ -176,8 +176,8 @@
                 let a = builder.allocate(TestPayload(name: "A", successors: []))
                 let b = builder.allocate(TestPayload(name: "B", successors: []))
                 let c = builder.allocate(TestPayload(name: "C", successors: [a]))
-                builder[a] = TestPayload(name: "A", successors: [b])
-                builder[b] = TestPayload(name: "B", successors: [c])
+                builder[unchecked: a] = TestPayload(name: "A", successors: [b])
+                builder[unchecked: b] = TestPayload(name: "B", successors: [c])
 
                 let graph = builder.build()
 
@@ -196,8 +196,8 @@
                 let c = builder.allocate(TestPayload(name: "C", successors: []))
                 let d = builder.allocate(TestPayload(name: "D", successors: [c]))
 
-                builder[a] = TestPayload(name: "A", successors: [b, c])
-                builder[c] = TestPayload(name: "C", successors: [d])
+                builder[unchecked: a] = TestPayload(name: "A", successors: [b, c])
+                builder[unchecked: c] = TestPayload(name: "C", successors: [d])
 
                 let graph = builder.build()
 
@@ -213,7 +213,7 @@
 
                 let a = builder.allocate(TestPayload(name: "A", successors: []))
                 let b = builder.allocate(TestPayload(name: "B", successors: [a]))
-                builder[a] = TestPayload(name: "A", successors: [b])
+                builder[unchecked: a] = TestPayload(name: "A", successors: [b])
                 let alone = builder.allocate(TestPayload(name: "C", successors: []))
 
                 let sccs = builder.build().analyze(using: TestPayload.extract).scc()
@@ -226,7 +226,7 @@
                 var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
 
                 let a = builder.allocate(TestPayload(name: "A", successors: []))
-                builder[a] = TestPayload(name: "A", successors: [a])
+                builder[unchecked: a] = TestPayload(name: "A", successors: [a])
 
                 let graph = builder.build()
 

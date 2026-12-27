@@ -12,9 +12,9 @@
         }
 
         @Test
-        func `Graph.Adjacency.Extract.adjacent(_:) returns the payload's array`() {
+        func `Graph.Adjacency.Extract.adjacent(_:) returns the payload's array`() throws {
             let extract = Graph.Adjacency.Extract<List, Counted, [Node]>.list
-            let payload = Self.diamond().graph[Self.diamond().a]
+            let payload = try Self.diamond().graph[unchecked: Self.diamond().a]
             Self.record("Graph.Adjacency.Extract.adjacent(_:)", expected: 0) {
                 Benchmark.consume(extract.adjacent(payload))
             }
@@ -36,9 +36,9 @@
         }
 
         @Test
-        func `Graph.Remappable.Remap.map(_:_:) builds a new array`() {
+        func `Graph.Remappable.Remap.map(_:_:) builds a new array`() throws {
             let remap = Graph.Remappable.Remap<List, Counted>.list
-            let payload = Self.diamond().graph[Self.diamond().a]
+            let payload = try Self.diamond().graph[unchecked: Self.diamond().a]
             Self.record("Graph.Remappable.Remap.map(_:_:)", expected: 2) {
                 Benchmark.consume(remap.map(payload) { $0 })
             }

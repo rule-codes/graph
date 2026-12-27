@@ -324,8 +324,8 @@
                 let a = builder.allocate(TestPayload(name: "A", successors: []))
                 let b = builder.allocate(TestPayload(name: "B", successors: []))
                 let c = builder.allocate(TestPayload(name: "C", successors: [a]))
-                builder[a] = TestPayload(name: "A", successors: [b])
-                builder[b] = TestPayload(name: "B", successors: [c])
+                builder[unchecked: a] = TestPayload(name: "A", successors: [b])
+                builder[unchecked: b] = TestPayload(name: "B", successors: [c])
 
                 let cyclicGraph = builder.build()
 

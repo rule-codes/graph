@@ -1,0 +1,114 @@
+[
+  {
+    "place": "Sources/Graph/Graph.Marks.swift subscript call",
+    "digest": "34631525e8660802-d5398910b305096d",
+    "claim": "safe",
+    "reason": "The guard in the line above lets only an index below bits.capacity through, and capacity is a constant of the vector.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Marks.swift insert call",
+    "digest": "141c7af383200e7f-07bb9a0b6ef8901d",
+    "claim": "safe",
+    "reason": "The guard above asks that self[node] is false, and the subscript gives nil, not false, for every node that is not below bits.capacity.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Table.swift init precondition",
+    "digest": "8e52969c78e19571-3f155381d9321d04",
+    "claim": "safe",
+    "reason": "The count is Int(clamping:) of a UInt, which the standard library gives as a value from 0 to Int.max.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.swift subscript call",
+    "digest": "fc66362871723238-01c2c15bb05d17fb",
+    "claim": "safe",
+    "reason": "The guard in the line above lets only a position below storage.underlying.count through, and storage is a constant.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.swift subscript call",
+    "digest": "ffa3d61d4a00eb57-01c2c15bb05d17fb",
+    "claim": "precondition",
+    "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked read of a graph stops past its last node' holds the first node outside.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
+    "digest": "eac2f7e8f46b42c6-02fe7606bfea5c9e",
+    "claim": "precondition",
+    "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked read of a builder stops past its last node' holds the first node outside.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
+    "digest": "09654393bf4c04ec-412b7944945cd433",
+    "claim": "precondition",
+    "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked write to a builder stops past its last node' holds the first node outside.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Analyze.swift forest arithmetic",
+    "digest": "cde1201f3f00f70d-02f1003b9ef53ed4",
+    "claim": "precondition",
+    "reason": "AdditiveArithmetic fixes the signature of +, which can neither throw nor return nothing. It stops where the total does not fit an integer weight; for floating-point weights it never stops. The tests 'A total at the largest weight is held' and 'A total past the largest weight stops' hold the boundary.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Path.swift distances arithmetic",
+    "digest": "1c5a501524a45882-6c4aa6671104ba72",
+    "claim": "precondition",
+    "reason": "AdditiveArithmetic fixes the signature of +, which can neither throw nor return nothing. It stops where a distance does not fit an integer weight; for floating-point weights it never stops. The tests 'A distance at the largest weight is held' and 'A distance past the largest weight stops' hold the boundary.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Builder.swift build call",
+    "digest": "b68189f896ce4f48-d8ca2e0ff81d2c1c",
+    "claim": "safe",
+    "reason": "source is Ordinal(index) for an index of 0..<UInt(count), and count is the number of payloads in storage, which nothing changes in the loop.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Transform.swift payloads call",
+    "digest": "ea5165ef490c96a5-31f5dbb2ae15a1ff",
+    "claim": "safe",
+    "reason": "node comes from graph.nodes, which counts from 0 to below count, the number of payloads of the same graph.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.swift each call",
+    "digest": "2332fea31a51559e-cba21e24d668f83f",
+    "claim": "safe",
+    "reason": "node comes from nodes, which counts from 0 to below count, the number of payloads of the same graph.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Path.swift weighted call",
+    "digest": "c2c567554fd34cf9-56ab9f46bd39b1d6",
+    "claim": "precondition",
+    "reason": "The condition is that of the + of the weight, which AdditiveArithmetic lets neither throw nor return nothing: distances(from:weight:) adds the weights along a path, and a sum must fit an integer weight. The test that a distance past the largest weight stops holds the first value.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
+    "digest": "688f3b95a53e69d9-b33ed53a44c9fe47",
+    "claim": "safe",
+    "reason": "The guard in the line above lets only a node below count through, and count is the number of payloads in storage.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Sequential.Builder.swift fill call",
+    "digest": "a5faa3773580eb71-a1083eb68cc298e1",
+    "claim": "safe",
+    "reason": "The guard in the line above lets only a node below count through, and count is the number of payloads in storage.",
+    "writer": 9916
+  },
+  {
+    "place": "Sources/Graph/Graph.Partition.swift Graph.Partition.root call",
+    "digest": "7bf261621308c3ee",
+    "claim": "unnoticeable",
+    "reason": "The line shortens the way from a node to the root of its tree and leaves the root the same: next is the parent of the parent, and the loop goes on from next either way. Without it only the later walks take longer.",
+    "writer": 9916
+  }
+]

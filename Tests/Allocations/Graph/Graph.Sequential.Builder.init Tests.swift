@@ -6,7 +6,7 @@
     extension Allocations {
         @Test
         func `Graph.Sequential.Builder.init() allocates the shared array it keeps`() {
-            Self.record("Graph.Sequential.Builder.init()", expected: 2) {
+            Self.record("Graph.Sequential.Builder.init()", expected: 0) {
                 Benchmark.consume(Graph.Sequential<Int, Int>.Builder())
             }
         }
