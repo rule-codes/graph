@@ -22,28 +22,28 @@
   },
   {
     "place": "Sources/Graph/Graph.Sequential.swift subscript call",
-    "digest": "fc66362871723238-01c2c15bb05d17fb",
+    "digest": "4fc1375b9cfcabef-01c2c15bb05d17fb",
     "claim": "safe",
     "reason": "The guard in the line above lets only a position below storage.underlying.count through, and storage is a constant.",
     "writer": 9916
   },
   {
     "place": "Sources/Graph/Graph.Sequential.swift subscript call",
-    "digest": "ffa3d61d4a00eb57-01c2c15bb05d17fb",
+    "digest": "d71340a5d59dd04a-01c2c15bb05d17fb",
     "claim": "precondition",
     "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked read of a graph stops past its last node' holds the first node outside.",
     "writer": 9916
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
-    "digest": "eac2f7e8f46b42c6-02fe7606bfea5c9e",
+    "digest": "97145a41d8ec6ad4-02fe7606bfea5c9e",
     "claim": "precondition",
     "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked read of a builder stops past its last node' holds the first node outside.",
     "writer": 9916
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
-    "digest": "09654393bf4c04ec-412b7944945cd433",
+    "digest": "9f7dd84c48274d48-412b7944945cd433",
     "claim": "precondition",
     "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked write to a builder stops past its last node' holds the first node outside.",
     "writer": 9916
@@ -64,42 +64,42 @@
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift build call",
-    "digest": "b68189f896ce4f48-d8ca2e0ff81d2c1c",
+    "digest": "43f6dd2c0c2eef33-d8ca2e0ff81d2c1c",
     "claim": "safe",
     "reason": "source is Ordinal(index) for an index of 0..<UInt(count), and count is the number of payloads in storage, which nothing changes in the loop.",
     "writer": 9916
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Transform.swift payloads call",
-    "digest": "ea5165ef490c96a5-31f5dbb2ae15a1ff",
+    "digest": "a7b1ef2b4e884ae0-31f5dbb2ae15a1ff",
     "claim": "safe",
     "reason": "node comes from graph.nodes, which counts from 0 to below count, the number of payloads of the same graph.",
     "writer": 9916
   },
   {
     "place": "Sources/Graph/Graph.Sequential.swift each call",
-    "digest": "2332fea31a51559e-cba21e24d668f83f",
+    "digest": "d903d350cfbab3f2-cba21e24d668f83f",
     "claim": "safe",
     "reason": "node comes from nodes, which counts from 0 to below count, the number of payloads of the same graph.",
     "writer": 9916
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Path.swift weighted call",
-    "digest": "c2c567554fd34cf9-56ab9f46bd39b1d6",
+    "digest": "6d2fa41de32b2478-56ab9f46bd39b1d6",
     "claim": "precondition",
     "reason": "The condition is that of the + of the weight, which AdditiveArithmetic lets neither throw nor return nothing: distances(from:weight:) adds the weights along a path, and a sum must fit an integer weight. The test that a distance past the largest weight stops holds the first value.",
     "writer": 9916
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
-    "digest": "688f3b95a53e69d9-b33ed53a44c9fe47",
+    "digest": "12d3ad3f3b7fc24a-b33ed53a44c9fe47",
     "claim": "safe",
     "reason": "The guard in the line above lets only a node below count through, and count is the number of payloads in storage.",
     "writer": 9916
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift fill call",
-    "digest": "a5faa3773580eb71-a1083eb68cc298e1",
+    "digest": "6f259e946b8421b4-a1083eb68cc298e1",
     "claim": "safe",
     "reason": "The guard in the line above lets only a node below count through, and count is the number of payloads in storage.",
     "writer": 9916
