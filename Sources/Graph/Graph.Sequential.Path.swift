@@ -170,7 +170,7 @@
             heap.push(.init(node: source, distance: .zero))
 
             while let entry = heap.pop() {
-                guard distances.weights[entry.node] == entry.distance else { continue }
+                guard distances.weights[unchecked: entry.node] == entry.distance else { continue }
 
                 let payload = graph.storage[entry.node]
                 for (position, target) in extract.adjacent(payload).enumerated() {
@@ -179,7 +179,7 @@
                     guard step >= .zero else { throw .negative(edge) }
 
                     let distance = entry.distance + step
-                    if let known = distances.weights[target], known <= distance { continue }
+                    if let known = distances.weights[unchecked: target], known <= distance { continue }
                     distances.weights[Int(bitPattern: target)] = distance
                     distances.predecessors[Int(bitPattern: target)] = edge
                     heap.push(.init(node: target, distance: distance))

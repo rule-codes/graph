@@ -24,7 +24,7 @@
         static func agree<Weight: Comparable & AdditiveArithmetic & Sendable>(count: Int, arcs: [Arc<Weight>]) throws {
             let path = graph(count: count, arcs: arcs).path(using: .targets())
             for source in 0..<count {
-                let distances = try path.distances(from: node(source)) { $0.weights[$1.position] }
+                let distances = try path.distances(from: node(source)) { $0.weights[unchecked: $1.position] }
                 for target in 0..<count {
                     let expected = simple(from: source, to: target, arcs: arcs)
                     #expect(distances[node(target)] == expected)
@@ -33,8 +33,8 @@
                     var total = Weight.zero
                     var current = node(target)
                     while let edge = distances.predecessor(of: current) {
-                        total += path.graph[edge.source].weights[edge.position]
-                        #expect(path.graph[edge.source].targets[edge.position] == current)
+                        total += path.graph[edge.source].weights[unchecked: edge.position]
+                        #expect(path.graph[edge.source].targets[unchecked: edge.position] == current)
                         current = edge.source
                     }
                     if let expected {
@@ -42,7 +42,7 @@
                         #expect(current == node(source))
                     }
 
-                    let weighted = try path.weighted(from: node(source), to: node(target)) { $0.weights[$1.position] }
+                    let weighted = try path.weighted(from: node(source), to: node(target)) { $0.weights[unchecked: $1.position] }
                     #expect(weighted?.distance == expected)
                     #expect(weighted?.path == distances.path(to: node(target)))
                 }
@@ -67,7 +67,7 @@
                 count: 2,
                 arcs: [Arc(source: 0, target: 1, weight: 5), Arc(source: 0, target: 1, weight: 2)]
             )
-            let distances = try parallel.path(using: .targets()).distances(from: node(0)) { $0.weights[$1.position] }
+            let distances = try parallel.path(using: .targets()).distances(from: node(0)) { $0.weights[unchecked: $1.position] }
             #expect(distances[node(1)] == 2)
             #expect(distances.predecessor(of: node(1)) == Graph.Edge(source: node(0), target: node(1), position: 1))
         }
@@ -78,7 +78,7 @@
                 count: 4,
                 arcs: [(0, 1), (0, 2), (1, 3), (2, 3)].map { Arc(source: $0.0, target: $0.1, weight: 1) }
             )
-            let distances = try diamond.path(using: .targets()).distances(from: node(0)) { $0.weights[$1.position] }
+            let distances = try diamond.path(using: .targets()).distances(from: node(0)) { $0.weights[unchecked: $1.position] }
             #expect(distances[node(3)] == 2)
             #expect(distances.path(to: node(3))?.count == 3)
         }
@@ -86,7 +86,7 @@
         @Test
         func `A node without a path has no distance`() throws {
             let apart = graph(count: 3, arcs: [Arc(source: 1, target: 0, weight: 1)])
-            let distances = try apart.path(using: .targets()).distances(from: node(0)) { $0.weights[$1.position] }
+            let distances = try apart.path(using: .targets()).distances(from: node(0)) { $0.weights[unchecked: $1.position] }
             #expect(distances[node(1)] == nil)
             #expect(distances.predecessor(of: node(2)) == nil)
             #expect(distances.path(to: node(1)) == nil)
@@ -95,7 +95,7 @@
         @Test
         func `A graph of one node has the zero distance alone`() throws {
             let single = graph(count: 1, arcs: [Arc(source: 0, target: 0, weight: 3)])
-            let distances = try single.path(using: .targets()).distances(from: node(0)) { $0.weights[$1.position] }
+            let distances = try single.path(using: .targets()).distances(from: node(0)) { $0.weights[unchecked: $1.position] }
             #expect(distances.source == node(0))
             #expect(distances[node(0)] == 0)
             #expect(distances.predecessor(of: node(0)) == nil)
@@ -105,10 +105,10 @@
         @Test
         func `A node outside the graph has no distance and reaches none`() throws {
             let path = graph(count: 1, arcs: [] as [Arc<Int>]).path(using: .targets())
-            let inside = try path.distances(from: node(0)) { $0.weights[$1.position] }
+            let inside = try path.distances(from: node(0)) { $0.weights[unchecked: $1.position] }
             #expect(inside[node(9)] == nil)
             #expect(inside.predecessor(of: node(9)) == nil)
-            let outside = try path.distances(from: node(9)) { $0.weights[$1.position] }
+            let outside = try path.distances(from: node(9)) { $0.weights[unchecked: $1.position] }
             #expect(outside[node(0)] == nil)
             #expect(outside[node(9)] == nil)
         }
@@ -120,9 +120,9 @@
                 arcs: [Arc(source: 0, target: 1, weight: 1), Arc(source: 1, target: 2, weight: -1)]
             ).path(using: .targets())
             let refused = Graph.Edge<Drawn>.Error.negative(Graph.Edge(source: node(1), target: node(2), position: 0))
-            #expect(throws: refused) { try path.distances(from: node(0)) { $0.weights[$1.position] } }
+            #expect(throws: refused) { try path.distances(from: node(0)) { $0.weights[unchecked: $1.position] } }
             #expect(throws: refused) {
-                try path.weighted(from: node(0), to: node(1)) { $0.weights[$1.position] }
+                try path.weighted(from: node(0), to: node(1)) { $0.weights[unchecked: $1.position] }
             }
         }
     }

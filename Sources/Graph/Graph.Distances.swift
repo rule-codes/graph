@@ -29,13 +29,13 @@
         @inlinable
         public subscript(node: Graph.Node<Tag>) -> Weight? {
             guard Int(bitPattern: node) < weights.count else { return nil }
-            return weights[node]
+            return weights[unchecked: node]
         }
 
         @inlinable
         public func predecessor(of node: Graph.Node<Tag>) -> Graph.Edge<Tag>? {
             guard Int(bitPattern: node) < predecessors.count else { return nil }
-            return predecessors[node]
+            return predecessors[unchecked: node]
         }
 
         @inlinable
@@ -43,7 +43,7 @@
             guard self[target] != nil else { return nil }
             var path = [target]
             var node = target
-            while let edge = predecessors[node] {
+            while let edge = predecessors[unchecked: node] {
                 node = edge.source
                 path.append(node)
             }

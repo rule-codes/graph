@@ -22,9 +22,9 @@
         @inlinable
         mutating func root(of node: Graph.Node<Tag>) -> Graph.Node<Tag> {
             var node = node
-            while parents[node] != node {
-                parents[Int(bitPattern: node)] = parents[parents[node]]
-                node = parents[node]
+            while parents[unchecked: node] != node {
+                parents[Int(bitPattern: node)] = parents[unchecked: parents[unchecked: node]]
+                node = parents[unchecked: node]
             }
             return node
         }
