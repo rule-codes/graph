@@ -10,6 +10,28 @@
     extension Graph {
         @Suite
         struct Reversal {
+            #if os(macOS) || os(Linux) || os(Windows)
+                @Test(.timeLimit(.minutes(1)))
+                func `an unchecked graph with a successor out of range stops the reversal`() async {
+                    await #expect(processExitsWith: .failure) {
+                        var builder = Graph.Sequential<Fixture, [Graph.Node<Fixture>]>.Builder()
+                        _ = builder.allocate([Graph.Node<Fixture>(_unchecked: Ordinal(1))])
+                        let extract = Graph.Adjacency.Extract<[Graph.Node<Fixture>], Fixture, [Graph.Node<Fixture>]>(adjacent: { $0 })
+                        _ = builder.build().reverse(using: extract).reversed()
+                    }
+                }
+
+                @Test(.timeLimit(.minutes(1)))
+                func `an unchecked graph with a successor out of range stops the search for components`() async {
+                    await #expect(processExitsWith: .failure) {
+                        var builder = Graph.Sequential<Fixture, [Graph.Node<Fixture>]>.Builder()
+                        _ = builder.allocate([Graph.Node<Fixture>(_unchecked: Ordinal(1))])
+                        let extract = Graph.Adjacency.Extract<[Graph.Node<Fixture>], Fixture, [Graph.Node<Fixture>]>(adjacent: { $0 })
+                        _ = builder.build().analyze(using: extract).scc()
+                    }
+                }
+            #endif
+
             @Test
             func `Reversed graph has same edge count`() {
                 var builder = Graph.Sequential<Fixture, Graph.Adjacency.List<Fixture>>.Builder()

@@ -62,10 +62,7 @@
                 return builder.build()
             }
 
-            var closureAdjacent = __Fixed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<[Graph.Node<Tag>]>>.Linear.Bounded>(
-                repeating: [],
-                count: count.retag([Graph.Node<Tag>].self)
-            )
+            var closureAdjacent = graph.column(repeating: [Graph.Node<Tag>]())
 
             for source in graph.nodes {
                 let visited = Bit.Vector(capacity: count.retag(Bit.self))
@@ -81,7 +78,7 @@
                     guard !visited[idx] else { continue }
                     visited[idx] = true
 
-                    closureAdjacent[source.retag([Graph.Node<Tag>].self)].append(node)
+                    _ = closureAdjacent.modify(at: source.retag([Graph.Node<Tag>].self)) { $0.append(node) }
 
                     let payload = graph.storage[node]
                     for adjacent in extract.adjacent(payload) {
@@ -226,8 +223,8 @@
             let count = graph.count
             guard count > .zero else { return [] }
 
-            var nodeIndex = __Fixed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear.Bounded>(repeating: -1, count: count.retag(Int.self))
-            var lowLink = __Fixed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear.Bounded>(repeating: 0, count: count.retag(Int.self))
+            var nodeIndex = graph.column(repeating: -1)
+            var lowLink = graph.column(repeating: 0)
             let onStack = Bit.Vector(capacity: count.retag(Bit.self))
 
             var index = 0
@@ -251,8 +248,8 @@
 
                     if frame.phase {
 
-                        nodeIndex[node.retag(Int.self)] = index
-                        lowLink[node.retag(Int.self)] = index
+                        _ = nodeIndex.replace(at: node.retag(Int.self), with: index)
+                        _ = lowLink.replace(at: node.retag(Int.self), with: index)
                         index += 1
                         sccStack.push(frame.node)
                         onStack[frame.node.retag(Bit.self)] = true
@@ -267,7 +264,8 @@
                         callStack[frameIndex].adjIndex += 1
                         frame.adjIndex += 1
 
-                        if nodeIndex[adjacent.retag(Int.self)] == -1 {
+                        let reached = nodeIndex[adjacent.retag(Int.self)]
+                        if reached == -1 {
 
                             let adjPayload = graph.storage[adjacent]
                             let adjAdjacents = Swift::Array(extract.adjacent(adjPayload))
@@ -276,10 +274,7 @@
                             break
                         } else if onStack[adjacent.retag(Bit.self)] {
 
-                            lowLink[node.retag(Int.self)] = min(
-                                lowLink[node.retag(Int.self)],
-                                nodeIndex[adjacent.retag(Int.self)]
-                            )
+                            _ = lowLink.modify(at: node.retag(Int.self)) { $0 = min($0, reached) }
                         }
 
                     }
@@ -302,10 +297,8 @@
                     }
 
                     if let parent = callStack.last?.node {
-                        lowLink[parent.retag(Int.self)] = min(
-                            lowLink[parent.retag(Int.self)],
-                            lowLink[node.retag(Int.self)]
-                        )
+                        let low = lowLink[node.retag(Int.self)]
+                        _ = lowLink.modify(at: parent.retag(Int.self)) { $0 = min($0, low) }
                     }
                 }
             }

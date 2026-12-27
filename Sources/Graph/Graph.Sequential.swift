@@ -12,6 +12,10 @@ internal import Store
 public import Tagged
 internal import Vector
 
+#if Algorithms
+    public import Fixed
+#endif
+
 extension Graph {
 
     @frozen
@@ -51,3 +55,17 @@ extension Graph.Sequential: Sendable where Tag: ~Copyable & ~Escapable, Payload:
 
 extension Graph.Sequential: Swift.Equatable where Tag: ~Copyable & ~Escapable, Payload: Swift.Equatable {}
 extension Graph.Sequential: Swift.Hashable where Tag: ~Copyable & ~Escapable, Payload: Swift.Hashable {}
+
+#if Algorithms
+    extension Graph.Sequential {
+
+        @inlinable
+        func column<Element>(repeating element: Element) -> Fixed<Element> {
+            do throws(Fixed<Element>.Error) {
+                return try Fixed<Element>(repeating: element, count: count.retag(Element.self))
+            } catch {
+                preconditionFailure("Graph.Sequential: a column over the nodes does not fit in the address space")
+            }
+        }
+    }
+#endif

@@ -63,9 +63,9 @@
                 guard node < count else { return nil }
             }
 
-            var oldToNew = __Fixed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Int>>.Linear.Bounded>(repeating: -1, count: count.retag(Int.self))
+            var oldToNew = graph.column(repeating: -1)
             for (newIndex, node) in sortedNodes.enumerated() {
-                oldToNew[node.retag(Int.self)] = newIndex
+                _ = oldToNew.replace(at: node.retag(Int.self), with: newIndex)
             }
 
             var builder = Graph.Sequential<Tag, Payload>.Builder(capacity: count)

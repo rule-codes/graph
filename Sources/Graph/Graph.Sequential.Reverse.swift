@@ -61,17 +61,16 @@
                 return builder.build()
             }
 
-            var reversedAdjacent = __Fixed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<[Graph.Node<Tag>]>>.Linear.Bounded>(
-                repeating: [],
-                count: count.retag([Graph.Node<Tag>].self)
-            )
+            var reversedAdjacent = graph.column(repeating: [Graph.Node<Tag>]())
 
             for source in graph.nodes {
                 let payload = graph.storage[source]
 
                 for target in extract.adjacent(payload) {
 
-                    reversedAdjacent[target.retag([Graph.Node<Tag>].self)].append(source)
+                    guard reversedAdjacent.modify(at: target.retag([Graph.Node<Tag>].self), { $0.append(source) }) != nil else {
+                        preconditionFailure("Graph.Sequential.Reverse: a successor is out of range")
+                    }
                 }
             }
 

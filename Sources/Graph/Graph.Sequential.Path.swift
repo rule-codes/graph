@@ -102,10 +102,7 @@
             if source == target { return [source] }
 
             let visited = Bit.Vector(capacity: count.retag(Bit.self))
-            var predecessors = __Fixed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>?>>.Linear.Bounded>(
-                repeating: nil,
-                count: count.retag((Graph.Node<Tag>?).self)
-            )
+            var predecessors = graph.column(repeating: Graph.Node<Tag>?.none)
             var queue = __Queue<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Ring>()
 
             visited[source.retag(Bit.self)] = true
@@ -117,7 +114,7 @@
                     let adjIdx = adjacent.retag(Bit.self)
                     if !visited[adjIdx] {
                         visited[adjIdx] = true
-                        predecessors[adjacent.retag((Graph.Node<Tag>?).self)] = node
+                        _ = predecessors.replace(at: adjacent.retag((Graph.Node<Tag>?).self), with: node)
                         queue.enqueue(adjacent)
 
                         if adjacent == target {
