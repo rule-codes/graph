@@ -1,12 +1,13 @@
 #if Algorithms
     import Graph
+    import Random
     import Testing
 
     @Suite
     struct `Graph.Components Tests` {
         @Test(arguments: 0..<60 as Range<UInt64>)
         func `A component holds the nodes that reach each other, and stands after those it reaches`(seed: UInt64) {
-            var generator = Seeded(state: seed)
+            var generator = Random.Splitmix64(seed: seed)
             let count = Int.random(in: 1...7, using: &generator)
             let drawn = graph(count: count, arcs: arcs(count: count, most: 14, using: &generator))
             let path = drawn.path(using: .targets())

@@ -6,6 +6,7 @@
     import Hash_Table_Indexed
     import Memory
     import Ordinal
+    import Random
     import Set_Ordered
     import Storage
     import Tagged
@@ -43,7 +44,7 @@
 
         @Test(arguments: 0..<60 as Range<UInt64>)
         func `A successor outside the graph is passed over`(seed: UInt64) throws {
-            var generator = Seeded(state: seed)
+            var generator = Random.Splitmix64(seed: seed)
             let count = Int.random(in: 1...6, using: &generator)
             let drawn = arcs(count: count, most: 12, using: &generator).map {
                 Arc(source: $0.source, target: $0.target + Int.random(in: 0...2, using: &generator), weight: $0.weight)

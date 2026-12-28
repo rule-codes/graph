@@ -1,6 +1,7 @@
 #if Algorithms
     import Graph
     import Ordinal
+    import Random
     import Tagged
 
     enum Drawn {}
@@ -23,18 +24,6 @@
         let weight: Weight
     }
 
-    struct Seeded: RandomNumberGenerator {
-        var state: UInt64
-
-        mutating func next() -> UInt64 {
-            state &+= 0x9E37_79B9_7F4A_7C15
-            var mixed = state
-            mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
-            mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
-            return mixed ^ (mixed >> 31)
-        }
-    }
-
     func node(_ position: Int) -> Graph.Node<Drawn> {
         Graph.Node<Drawn>(_unchecked: Ordinal(UInt(position)))
     }
@@ -48,7 +37,7 @@
         return builder.build()
     }
 
-    func arcs(count: Int, most: Int, using generator: inout Seeded) -> [Arc<Int>] {
+    func arcs(count: Int, most: Int, using generator: inout Random.Splitmix64) -> [Arc<Int>] {
         (0..<Int.random(in: 0...most, using: &generator)).map { _ in
             Arc(
                 source: Int.random(in: 0..<count, using: &generator),

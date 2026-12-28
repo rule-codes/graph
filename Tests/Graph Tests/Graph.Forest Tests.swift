@@ -1,6 +1,7 @@
 #if Algorithms
     import Graph
     import Ordinal
+    import Random
     import Tagged
     import Testing
 
@@ -45,7 +46,7 @@
 
         @Test(arguments: 0..<60 as Range<UInt64>)
         func `A forest weighs the least of every spanning choice of edges`(seed: UInt64) {
-            var generator = Seeded(state: seed)
+            var generator = Random.Splitmix64(seed: seed)
             let count = Int.random(in: 1...6, using: &generator)
             let drawn = arcs(count: count, most: 9, using: &generator)
             Self.agree(count: count, arcs: drawn)

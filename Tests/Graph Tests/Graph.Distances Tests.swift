@@ -1,6 +1,7 @@
 #if Algorithms
     import Graph
     import Ordinal
+    import Random
     import Tagged
     import Testing
 
@@ -51,7 +52,7 @@
 
         @Test(arguments: 0..<60 as Range<UInt64>)
         func `Distances equal the least of every simple path`(seed: UInt64) throws {
-            var generator = Seeded(state: seed)
+            var generator = Random.Splitmix64(seed: seed)
             let count = Int.random(in: 1...6, using: &generator)
             let drawn = arcs(count: count, most: 12, using: &generator)
             try Self.agree(count: count, arcs: drawn)
