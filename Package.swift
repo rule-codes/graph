@@ -73,7 +73,7 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Array", package: "array"),
                 .product(name: "Hash Table", package: "hash-table", condition: .when(traits: ["Algorithms"])),
-                .product(name: "Memory", package: "memory"),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Hash Table Indexed", package: "hash-table", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
@@ -82,7 +82,7 @@ let package = Package(
                 .product(name: "Bit Vector", package: "bit", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Collection", package: "collection"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Storage", package: "storage"),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Algorithms"])),
             ]
         ),
         .testTarget(
@@ -97,8 +97,8 @@ let package = Package(
                 .product(name: "Set Ordered", package: "set"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
-                .product(name: "Memory", package: "memory"),
-                .product(name: "Storage", package: "storage"),
+                .product(name: "Memory", package: "memory", condition: .when(traits: ["Algorithms"])),
+                .product(name: "Storage", package: "storage", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Random", package: "random", condition: .when(traits: ["Algorithms"])),
             ]
         ),
