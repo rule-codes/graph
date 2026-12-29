@@ -107,7 +107,7 @@
             from roots: some Swift::Sequence<Graph.Node<Tag>>
         ) -> __SetOrdered<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Linear>> {
             var result = __SetOrdered<Hash.Indexed<Buffer<Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Graph.Node<Tag>>>.Linear>>(
-                minimumCapacity: graph.count.retag(Graph.Node<Tag>.self)
+                minimumCapacity: .init(clamping: graph.count.retag(Graph.Node<Tag>.self))
             )
             var search = Graph.Search(graph: graph, extract: extract)
             search.push(roots)
