@@ -56,7 +56,7 @@
                 }
             }
 
-            var builder = Graph.Sequential<Tag, Graph.Adjacency.List<Tag>>.Builder(capacity: count)
+            var builder = Graph.Sequential<Tag, Graph.Adjacency.List<Tag>>.Builder(capacity: .init(clamping: count.retag(Graph.Adjacency.List<Tag>.self)))
             for adjacent in sources.values {
                 _ = builder.allocate(Graph.Adjacency.List(adjacent: adjacent))
             }

@@ -82,7 +82,7 @@ let package = Package(
                 .product(name: "Bit Vector", package: "bit", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Collection", package: "collection"),
                 .product(name: "Buffer", package: "buffer"),
-                .product(name: "Storage", package: "storage", condition: .when(traits: ["Algorithms"])),
+                .product(name: "Storage", package: "storage"),
             ]
         ),
         .testTarget(
@@ -91,14 +91,14 @@ let package = Package(
                 .target(name: "Graph"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Ordinal", package: "ordinal"),
-                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Algorithms"])),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Hash Table", package: "hash-table", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Hash Table Indexed", package: "hash-table", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Set Ordered", package: "set"),
                 .product(name: "Buffer", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Memory", package: "memory", condition: .when(traits: ["Algorithms"])),
-                .product(name: "Storage", package: "storage", condition: .when(traits: ["Algorithms"])),
+                .product(name: "Storage", package: "storage"),
                 .product(name: "Random", package: "random", condition: .when(traits: ["Algorithms"])),
             ]
         ),

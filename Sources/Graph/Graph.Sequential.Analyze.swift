@@ -49,7 +49,7 @@
 
         @inlinable
         public func closure() -> Graph.Sequential<Tag, Graph.Adjacency.List<Tag>> {
-            var builder = Graph.Sequential<Tag, Graph.Adjacency.List<Tag>>.Builder(capacity: graph.count)
+            var builder = Graph.Sequential<Tag, Graph.Adjacency.List<Tag>>.Builder(capacity: .init(clamping: graph.count.retag(Graph.Adjacency.List<Tag>.self)))
             graph.each { _, payload in
                 var search = Graph.Search(graph: graph, extract: extract)
                 search.push(extract.adjacent(payload))

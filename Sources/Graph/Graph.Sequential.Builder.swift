@@ -1,7 +1,9 @@
 public import Array
 public import Buffer_Linear
 public import Buffer_Sharing
+public import Memory
 public import Ordinal
+public import Storage
 public import Tagged
 
 extension Graph.Sequential {
@@ -18,9 +20,9 @@ extension Graph.Sequential {
         }
 
         @inlinable
-        public init(capacity: Graph.Node<Tag>.Count) {
+        public init(capacity: Storage<Memory.Allocator<Memory.Heap>>.Contiguous<Payload>.Capacity) {
 
-            self.storage = .init(initialCapacity: capacity.retag(Payload.self))
+            self.storage = .init(initialCapacity: capacity)
         }
     }
 }

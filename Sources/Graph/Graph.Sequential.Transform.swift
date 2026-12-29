@@ -32,7 +32,7 @@
         public func payloads<NewPayload>(
             _ transform: (Payload) -> NewPayload
         ) -> Graph.Sequential<Tag, NewPayload> {
-            var builder = Graph.Sequential<Tag, NewPayload>.Builder(capacity: graph.count)
+            var builder = Graph.Sequential<Tag, NewPayload>.Builder(capacity: .init(clamping: graph.count.retag(NewPayload.self)))
             for node in graph.nodes {
                 _ = builder.allocate(transform(graph[unchecked: node]))
             }
@@ -61,7 +61,7 @@
                 positions.update(node) { $0 = Graph.Node<Tag>(_unchecked: Ordinal(UInt(newIndex))) }
             }
 
-            var builder = Graph.Sequential<Tag, Payload>.Builder(capacity: count)
+            var builder = Graph.Sequential<Tag, Payload>.Builder(capacity: .init(clamping: count.retag(Payload.self)))
 
             for node in sortedNodes {
                 if let payload = graph[node] {

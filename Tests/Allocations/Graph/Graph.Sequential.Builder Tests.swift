@@ -8,14 +8,14 @@
         func `Graph.Sequential.Builder.init(capacity:) allocates the array at its capacity`() throws {
             let count = try Self.diamond().graph.count
             Self.record("Graph.Sequential.Builder.init(capacity:)", expected: 1) {
-                Benchmark.consume(Graph.Sequential<Counted, Int>.Builder(capacity: count))
+                Benchmark.consume(Graph.Sequential<Counted, Int>.Builder(capacity: .init(clamping: count.retag(Int.self))))
             }
         }
 
         @Test
         func `Graph.Sequential.Builder.allocate(_:) appends within capacity`() throws {
             let count = try Self.diamond().graph.count
-            var builder = Graph.Sequential<Counted, Int>.Builder(capacity: count)
+            var builder = Graph.Sequential<Counted, Int>.Builder(capacity: .init(clamping: count.retag(Int.self)))
             Self.record("Graph.Sequential.Builder.allocate(_:)", expected: 0) {
                 Benchmark.consume(builder.allocate(1))
             }
@@ -53,7 +53,7 @@
         @Test
         func `Graph.Sequential.Builder.placeholder(using:) appends the default within capacity`() throws {
             let count = try Self.diamond().graph.count
-            var builder = Graph.Sequential<Counted, Int>.Builder(capacity: count)
+            var builder = Graph.Sequential<Counted, Int>.Builder(capacity: .init(clamping: count.retag(Int.self)))
             let value = Graph.Default.Value(0)
             Self.record("Graph.Sequential.Builder.placeholder(using:)", expected: 0) {
                 Benchmark.consume(builder.placeholder(using: value))
@@ -63,7 +63,7 @@
         @Test
         func `Graph.Sequential.Builder.placeholder() appends an empty list within capacity`() throws {
             let count = try Self.diamond().graph.count
-            var builder = Graph.Sequential<Counted, List>.Builder(capacity: count)
+            var builder = Graph.Sequential<Counted, List>.Builder(capacity: .init(clamping: count.retag(List.self)))
             Self.record("Graph.Sequential.Builder.placeholder()", expected: 0) {
                 Benchmark.consume(builder.placeholder())
             }

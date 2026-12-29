@@ -1,6 +1,8 @@
+import Cardinal
 import Graph
 import Ordinal
 import Set_Ordered
+import Storage
 import Tagged
 import Testing
 
@@ -81,9 +83,16 @@ extension Graph {
     struct Building {
         @Test
         func `Builder with capacity`() {
-            var builder = Graph.Sequential<Fixture, TestPayload>.Builder(capacity: 10)
+            var builder = Graph.Sequential<Fixture, TestPayload>.Builder(capacity: .init(clamping: 10))
             _ = builder.allocate(TestPayload(name: "A", successors: []))
             #expect(builder.count == 1)
+        }
+
+        @Test
+        func `Builder refuses a capacity whose bytes do not fit`() {
+            #expect(throws: (any Swift.Error).self) {
+                _ = try Graph.Sequential<Fixture, TestPayload>.Builder(capacity: .init(Tagged<TestPayload, Cardinal>(UInt.max))).count
+            }
         }
 
         @Test
