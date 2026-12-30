@@ -73,7 +73,7 @@ let package = Package(
                 .product(name: "Index", package: "index"),
                 .product(name: "Array", package: "array"),
                 .product(name: "Hash Table", package: "hash-table", condition: .when(traits: ["Algorithms"])),
-                .product(name: "Memory", package: "memory", condition: .when(traits: ["Algorithms"])),
+                .product(name: "Memory", package: "memory"),
                 .product(name: "Hash Table Indexed", package: "hash-table", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "Buffer Linear", package: "buffer"),
