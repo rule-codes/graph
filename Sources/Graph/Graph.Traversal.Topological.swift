@@ -79,4 +79,6 @@
             (elements ?? []).makeIterator()
         }
     }
+
+    extension Graph.Traversal.Topological: Swift.Sendable where Tag: Swift.Sendable, Payload: Swift.Sendable, Adjacent: Swift.Sendable {}
 #endif
