@@ -1,108 +1,101 @@
 [
   {
     "place": "Sources/Graph/Graph.Marks.swift subscript call",
-    "digest": "34631525e8660802-d5398910b305096d",
+    "digest": "34631525e8660802-21d4ea29d4148242",
     "claim": "safe",
     "reason": "The guard in the line above lets only an index below bits.capacity through, and capacity is a constant of the vector.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Marks.swift insert call",
-    "digest": "141c7af383200e7f-07bb9a0b6ef8901d",
+    "digest": "141c7af383200e7f-f59e4adf46c22df2",
     "claim": "safe",
     "reason": "The guard above asks that self[node] is false, and the subscript gives nil, not false, for every node that is not below bits.capacity.",
-    "writer": 9916
-  },
-  {
-    "place": "Sources/Graph/Graph.Table.swift init precondition",
-    "digest": "8e52969c78e19571-3f155381d9321d04",
-    "claim": "safe",
-    "reason": "The count is Int(clamping:) of a UInt, which the standard library gives as a value from 0 to Int.max.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.swift subscript call",
-    "digest": "4fc1375b9cfcabef-01c2c15bb05d17fb",
+    "digest": "1241cf5b1a195e80-2d0c20c2edfa6cc3",
     "claim": "safe",
     "reason": "The guard in the line above lets only a position below storage.underlying.count through, and storage is a constant.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.swift subscript call",
-    "digest": "d71340a5d59dd04a-01c2c15bb05d17fb",
+    "digest": "e75fecead1c780fe-2d0c20c2edfa6cc3",
     "claim": "precondition",
     "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked read of a graph stops past its last node' holds the first node outside.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
-    "digest": "97145a41d8ec6ad4-02fe7606bfea5c9e",
+    "digest": "5d77ae29bc7d5df3-5c975035ebd1c364",
     "claim": "precondition",
     "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked read of a builder stops past its last node' holds the first node outside.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
-    "digest": "9f7dd84c48274d48-412b7944945cd433",
+    "digest": "a769ba3eb80f7202-cc604f0c554b7a05",
     "claim": "precondition",
     "reason": "The condition belongs to subscript(unchecked:), which says so by its name; subscript(_:) beside it gives nil for a node outside the graph. The node must be below count: the exit test 'An unchecked write to a builder stops past its last node' holds the first node outside.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Analyze.swift forest arithmetic",
-    "digest": "cde1201f3f00f70d-02f1003b9ef53ed4",
+    "digest": "7b24a1ba465deeda-7be21ca02b7f54ed",
     "claim": "precondition",
     "reason": "AdditiveArithmetic fixes the signature of +, which can neither throw nor return nothing. It stops where the total does not fit an integer weight; for floating-point weights it never stops. The tests 'A total at the largest weight is held' and 'A total past the largest weight stops' hold the boundary.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Path.swift distances arithmetic",
-    "digest": "1c5a501524a45882-6c4aa6671104ba72",
+    "digest": "d9336350ea6386f2-4afd7f94dd5d5429",
     "claim": "precondition",
     "reason": "AdditiveArithmetic fixes the signature of +, which can neither throw nor return nothing. It stops where a distance does not fit an integer weight; for floating-point weights it never stops. The tests 'A distance at the largest weight is held' and 'A distance past the largest weight stops' hold the boundary.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift build call",
-    "digest": "43f6dd2c0c2eef33-d8ca2e0ff81d2c1c",
+    "digest": "af03f8d97ae3ff9f-d8a0dc30c8edc6b6",
     "claim": "safe",
     "reason": "source is Ordinal(index) for an index of 0..<UInt(count), and count is the number of payloads in storage, which nothing changes in the loop.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Transform.swift payloads call",
-    "digest": "a7b1ef2b4e884ae0-31f5dbb2ae15a1ff",
+    "digest": "843cc200c573dd62-b7da79189c47ac7d",
     "claim": "safe",
     "reason": "node comes from graph.nodes, which counts from 0 to below count, the number of payloads of the same graph.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.swift each call",
-    "digest": "d903d350cfbab3f2-cba21e24d668f83f",
+    "digest": "17121822060d1250-cc04ad5caaec50d7",
     "claim": "safe",
     "reason": "node comes from nodes, which counts from 0 to below count, the number of payloads of the same graph.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Path.swift weighted call",
-    "digest": "6d2fa41de32b2478-56ab9f46bd39b1d6",
+    "digest": "cd4fd7952d857890-d4b2a36f79700a83",
     "claim": "precondition",
     "reason": "The condition is that of the + of the weight, which AdditiveArithmetic lets neither throw nor return nothing: distances(from:weight:) adds the weights along a path, and a sum must fit an integer weight. The test that a distance past the largest weight stops holds the first value.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift subscript call",
-    "digest": "12d3ad3f3b7fc24a-b33ed53a44c9fe47",
+    "digest": "cc81c8bdc194ce7b-e2e90187f74756e9",
     "claim": "safe",
     "reason": "The guard in the line above lets only a node below count through, and count is the number of payloads in storage.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Sequential.Builder.swift fill call",
-    "digest": "6f259e946b8421b4-a1083eb68cc298e1",
+    "digest": "3272fbefd36500f2-b23a8ae4fb4d74a9",
     "claim": "safe",
     "reason": "The guard in the line above lets only a node below count through, and count is the number of payloads in storage.",
-    "writer": 9916
+    "writer": 11704
   },
   {
     "place": "Sources/Graph/Graph.Partition.swift Graph.Partition.root call",
