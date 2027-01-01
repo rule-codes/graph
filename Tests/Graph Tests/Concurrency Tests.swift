@@ -2,6 +2,7 @@
     import Graph
     import Set_Ordered
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private enum Storm {}
@@ -60,7 +61,7 @@
         @Suite
         struct Concurrency {
 
-            @Test(.timeLimit(.minutes(1)), arguments: [4, 16])
+            @Test(.hang, arguments: [4, 16])
             func `concurrent traversals are bit-exact against the sequential references`(width: Int) async {
                 let (graph, root) = buildLayeredGraph(layers: 6, width: 5)
                 let depthReference = depthOrder(graph, from: root)
@@ -89,7 +90,7 @@
                 #expect(outcomes.allSatisfy { $0 })
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `traversals stay exact while sibling copies churn the boxes' refcounts`() async {
                 let (graph, root) = buildLayeredGraph(layers: 5, width: 4)
                 let depthReference = depthOrder(graph, from: root)

@@ -2,6 +2,7 @@ import Cardinal
 import Graph
 import Ordinal
 import Set_Ordered
+import Standard_Library_Extensions_Test_Support
 import Storage
 import Tagged
 import Testing
@@ -183,7 +184,7 @@ extension Graph {
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `An unchecked read of a graph stops past its last node`() async {
                 await #expect(processExitsWith: .failure) {
                     var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
@@ -192,7 +193,7 @@ extension Graph {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `An unchecked read of a builder stops past its last node`() async {
                 await #expect(processExitsWith: .failure) {
                     var builder = Graph.Sequential<Fixture, TestPayload>.Builder()
@@ -201,7 +202,7 @@ extension Graph {
                 }
             }
 
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `An unchecked write to a builder stops past its last node`() async {
                 await #expect(processExitsWith: .failure) {
                     var builder = Graph.Sequential<Fixture, TestPayload>.Builder()

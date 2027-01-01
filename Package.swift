@@ -59,6 +59,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/memory", branch: "main"),
         .package(url: "https://github.com/rule-codes/random", branch: "main"),
         .package(url: "https://github.com/rule-codes/storage", branch: "main", traits: ["Generational", "Memory"]),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -100,6 +101,7 @@ let package = Package(
                 .product(name: "Memory", package: "memory", condition: .when(traits: ["Algorithms"])),
                 .product(name: "Storage", package: "storage"),
                 .product(name: "Random", package: "random", condition: .when(traits: ["Algorithms"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

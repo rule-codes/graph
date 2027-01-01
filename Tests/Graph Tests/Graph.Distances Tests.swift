@@ -3,6 +3,7 @@
     import Ordinal
     import Random
     import Tagged
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     @Suite
@@ -153,7 +154,7 @@
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
-            @Test(.timeLimit(.minutes(1)))
+            @Test(.hang)
             func `A distance past the largest weight stops`() async {
                 await #expect(processExitsWith: .failure) {
                     let drawn = graph(count: 3, arcs: [Arc(source: 0, target: 1, weight: Int8(100)), Arc(source: 1, target: 2, weight: 28)])
