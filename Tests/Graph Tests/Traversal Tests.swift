@@ -160,7 +160,7 @@
                 var chunked: [(node: Graph.Node<Fixture>, a: UInt64, b: UInt64, id: Int)] = []
                 var chunkIter = graph.traverse.first(using: extract).depth(from: a)
                 while true {
-                    let span = chunkIter.next(maximumCount: Cardinal(UInt(1)))
+                    let span = chunkIter.next(maximumCount: Cardinal.one)
                     if span.isEmpty { break }
                     let element = span[0]
                     chunked.append((element.node, element.payload.a, element.payload.b, element.payload.id))
@@ -182,10 +182,10 @@
 
                 var iter = graph.traverse.first(using: extract).depth(from: a)
 
-                let zeroSpanIsEmpty = iter.next(maximumCount: Cardinal(UInt(0))).isEmpty
+                let zeroSpanIsEmpty = iter.next(maximumCount: Cardinal.zero).isEmpty
                 #expect(zeroSpanIsEmpty)
 
-                let span = iter.next(maximumCount: Cardinal(UInt(1)))
+                let span = iter.next(maximumCount: Cardinal.one)
                 let count = span.count
                 let firstNode = span[0].node
                 #expect(count == 1)
@@ -260,7 +260,7 @@
                 var chunked: [(node: Graph.Node<Fixture>, a: UInt64, b: UInt64, id: Int)] = []
                 var chunkIter = graph.traverse.first(using: extract).breadth(from: a)
                 while true {
-                    let span = chunkIter.next(maximumCount: Cardinal(UInt(1)))
+                    let span = chunkIter.next(maximumCount: Cardinal.one)
                     if span.isEmpty { break }
                     let element = span[0]
                     chunked.append((element.node, element.payload.a, element.payload.b, element.payload.id))
@@ -282,10 +282,10 @@
 
                 var iter = graph.traverse.first(using: extract).breadth(from: a)
 
-                let zeroSpanIsEmpty = iter.next(maximumCount: Cardinal(UInt(0))).isEmpty
+                let zeroSpanIsEmpty = iter.next(maximumCount: Cardinal.zero).isEmpty
                 #expect(zeroSpanIsEmpty)
 
-                let span = iter.next(maximumCount: Cardinal(UInt(1)))
+                let span = iter.next(maximumCount: Cardinal.one)
                 let count = span.count
                 let firstNode = span[0].node
                 #expect(count == 1)

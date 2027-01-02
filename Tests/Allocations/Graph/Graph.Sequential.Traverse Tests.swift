@@ -73,7 +73,7 @@
             let first = graph.traverse.first(using: .list)
             Self.record("Graph.Traversal.First.Breadth.next(maximumCount:)", expected: 5) {
                 var iterator = first.breadth(from: a)
-                while !iterator.next(maximumCount: Cardinal(UInt(1))).isEmpty {}
+                while !iterator.next(maximumCount: Cardinal.one).isEmpty {}
             }
         }
 
@@ -95,7 +95,7 @@
             let first = graph.traverse.first(using: .list)
             Self.record("Graph.Traversal.First.Depth.next(maximumCount:)", expected: 4) {
                 var iterator = first.depth(from: a)
-                while !iterator.next(maximumCount: Cardinal(UInt(1))).isEmpty {}
+                while !iterator.next(maximumCount: Cardinal.one).isEmpty {}
             }
         }
 
