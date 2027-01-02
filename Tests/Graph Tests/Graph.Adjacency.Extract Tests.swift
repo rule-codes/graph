@@ -59,7 +59,7 @@
             #expect(loose.reverse(using: .targets()).reversed() == strict.reverse(using: .targets()).reversed())
 
             let forests = (
-                some.forest { $0.weights[unchecked: $1.position] }, all.forest { $0.weights[unchecked: $1.position] }
+                some.forest { $0.weights[trapping: $1.position] }, all.forest { $0.weights[trapping: $1.position] }
             )
             #expect(forests.0.weight == forests.1.weight)
             #expect(forests.0.trees == forests.1.trees)
@@ -85,8 +85,8 @@
                     #expect(long.exists(from: source, to: target) == short.exists(from: source, to: target))
                     #expect(long.shortest(from: source, to: target) == short.shortest(from: source, to: target))
                     let weighted = (
-                        try long.weighted(from: source, to: target) { $0.weights[unchecked: $1.position] },
-                        try short.weighted(from: source, to: target) { $0.weights[unchecked: $1.position] }
+                        try long.weighted(from: source, to: target) { $0.weights[trapping: $1.position] },
+                        try short.weighted(from: source, to: target) { $0.weights[trapping: $1.position] }
                     )
                     #expect(weighted.0?.path == weighted.1?.path)
                     #expect(weighted.0?.distance == weighted.1?.distance)

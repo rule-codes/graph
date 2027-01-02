@@ -29,12 +29,12 @@
 
         static func agree<Weight: Comparable & AdditiveArithmetic & Sendable>(count: Int, arcs: [Arc<Weight>]) {
             let drawn = graph(count: count, arcs: arcs)
-            let forest = drawn.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }
+            let forest = drawn.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }
             let chosen = forest.edges.map { edge in
                 Arc(
                     source: Int(bitPattern: edge.source),
                     target: Int(bitPattern: edge.target),
-                    weight: drawn[unchecked: edge.source].weights[unchecked: edge.position]
+                    weight: drawn[unchecked: edge.source].weights[trapping: edge.position]
                 )
             }
             #expect(forest.weight == least(count: count, arcs: arcs))
@@ -63,7 +63,7 @@
                 count: 2,
                 arcs: [Arc(source: 0, target: 1, weight: 5), Arc(source: 0, target: 1, weight: 2)]
             )
-            let forest = parallel.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }
+            let forest = parallel.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }
             #expect(forest.edges == [Graph.Edge(source: node(0), target: node(1), position: 1)])
             #expect(forest.weight == 2)
             #expect(forest.isTree)
@@ -75,7 +75,7 @@
                 count: 3,
                 arcs: [(0, 1), (1, 2), (2, 0)].map { Arc(source: $0.0, target: $0.1, weight: 1) }
             )
-            let forest = triangle.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }
+            let forest = triangle.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }
             #expect(forest.edges.map(\.source) == [node(0), node(1)])
         }
 
@@ -85,7 +85,7 @@
                 count: 5,
                 arcs: [Arc(source: 0, target: 1, weight: 1), Arc(source: 3, target: 2, weight: 4)]
             )
-            let forest = apart.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }
+            let forest = apart.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }
             #expect(forest.trees == 3)
             #expect(forest.weight == 5)
             #expect(!forest.isTree)
@@ -94,13 +94,13 @@
         @Test
         func `One node is a tree without edges and no node is no tree`() {
             let single = graph(count: 1, arcs: [Arc(source: 0, target: 0, weight: 3)])
-            let forest = single.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }
+            let forest = single.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }
             #expect(forest.isTree)
             #expect(forest.edges.isEmpty)
             #expect(forest.weight == 0)
 
             let empty = graph(count: 0, arcs: [] as [Arc<Int>])
-            #expect(!empty.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }.isTree)
+            #expect(!empty.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }.isTree)
         }
 
         @Test
@@ -112,7 +112,7 @@
                     Arc(source: 1, target: 2, weight: 1),
                 ]
             )
-            let forest = drawn.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }
+            let forest = drawn.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }
             #expect(
                 forest.edges == [
                     Graph.Edge(source: node(0), target: node(2), position: 1),
@@ -124,7 +124,7 @@
         @Test
         func `A total at the largest weight is held`() {
             let drawn = graph(count: 3, arcs: [Arc(source: 0, target: 1, weight: Int8(100)), Arc(source: 1, target: 2, weight: 27)])
-            #expect(drawn.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }.weight == 127)
+            #expect(drawn.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }.weight == 127)
         }
 
         #if os(macOS) || os(Linux) || os(Windows)
@@ -132,7 +132,7 @@
             func `A total past the largest weight stops`() async {
                 await #expect(processExitsWith: .failure) {
                     let drawn = graph(count: 3, arcs: [Arc(source: 0, target: 1, weight: Int8(100)), Arc(source: 1, target: 2, weight: 28)])
-                    _ = drawn.analyze(using: .targets()).forest { $0.weights[unchecked: $1.position] }
+                    _ = drawn.analyze(using: .targets()).forest { $0.weights[trapping: $1.position] }
                 }
             }
         #endif
