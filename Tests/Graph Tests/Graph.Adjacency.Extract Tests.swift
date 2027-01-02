@@ -36,7 +36,7 @@
             return order
         }
 
-        static let past: [Graph.Node<Drawn>] = [node(3), node(4), Graph.Node<Drawn>(_unchecked: Ordinal(.max))]
+        static let past: [Graph.Node<Drawn>] = [node(3), node(4), Graph.Node<Drawn>(_unchecked: Ordinal.max)]
 
         static var line: Graph.Sequential<Drawn, Weighing<Int>> {
             graph(count: 3, arcs: [Arc(source: 0, target: 1, weight: 1), Arc(source: 1, target: 2, weight: 1)])
